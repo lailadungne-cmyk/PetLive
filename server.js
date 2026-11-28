@@ -1,0 +1,234 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const tiktokConnector = require('tiktok-live-connector');
+const TikTokLiveConnection = tiktokConnector.TikTokLiveConnection || tiktokConnector.WebcastPushConnection;
+const WebSocket = require('ws');
+
+// =========================================================================
+// CẤU HÌNH CỦA BẠN (Có thể điền trực tiếp ở đây hoặc cài trong Environment Variables của Render)
+// =========================================================================
+const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME || 'username_tiktok_cua_ban';
+// Dán link Firebase Realtime Database của bạn vào đây (không có dấu / ở cuối), ví dụ:
+// 'https://tiktok-pet-live-default-rtdb.asia-southeast1.firebasedatabase.app'
+const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || '').replace(/\/$/, '');
+
+const PORT = process.env.PORT || 3000;
+
+// Kho lưu trữ dữ liệu trên RAM + Đồng bộ lên Firebase Cloud
+let viewerDb = new Map();
+
+async function loadFromFirebase() {
+  if (!FIREBASE_DB_URL) {
+    console.log('⚠️ Chưa cấu hình FIREBASE_DB_URL: Dữ liệu sẽ lưu tạm trên RAM của Server.');
+    return;
+  }
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/viewers.json`);
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      viewerDb.clear();
+      Object.values(data).forEach(v => {
+        if (v && v.username) {
+          v.isOnline = false; // Mặc định offline khi mới khởi động server
+          viewerDb.set(v.username, v);
+        }
+      });
+      console.log(`☁️ Đã tải ${viewerDb.size} fan cứng từ Firebase Cloud!`);
+    }
+  } catch (err) {
+    console.error('❌ Lỗi tải dữ liệu từ Firebase:', err.message);
+  }
+}
+
+let saveTimeout = null;
+function scheduleSaveToFirebase() {
+  if (!FIREBASE_DB_URL) return;
+  if (saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    try {
+      const payload = {};
+      viewerDb.forEach((v, k) => {
+        const safeKey = k.replace(/[.#$\[\]\/]/g, '_');
+        payload[safeKey] = v;
+      });
+      await fetch(`${FIREBASE_DB_URL}/viewers.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      console.error('❌ Lỗi lưu lên Firebase:', err.message);
+    }
+  }, 2000);
+}
+
+// Khởi tạo HTTP Server phục vụ giao diện index.html & API lấy dữ liệu đồng bộ
+const server = http.createServer((req, res) => {
+  if (req.url === '/api/state') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(Array.from(viewerDb.values())));
+    return;
+  }
+
+  if (req.url === '/api/reset' && req.method === 'POST') {
+    viewerDb.clear();
+    scheduleSaveToFirebase();
+    broadcastToOverlays({ type: 'sync_all', viewers: [] });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
+
+  const filePath = path.join(__dirname, 'index.html');
+  fs.readFile(filePath, (err, content) => {
+    if (err) {
+      res.writeHead(500);
+      res.end('Khong tim thay file index.html');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(content);
+  });
+});
+
+const wss = new WebSocket.Server({ server });
+
+function broadcastToOverlays(payload) {
+  const json = JSON.stringify(payload);
+  wss.clients.forEach(client => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(json);
+    }
+  });
+}
+
+// Khi có Overlay (TikTok Live Studio) mới mở kết nối -> gửi ngay toàn bộ dữ liệu từ Cloud xuống
+wss.on('connection', ws => {
+  ws.send(JSON.stringify({
+    type: 'sync_all',
+    viewers: Array.from(viewerDb.values())
+  }));
+
+  // Nhận lệnh đồng bộ ngược lại từ bảng điều khiển (nếu có chỉnh sửa tay/reset)
+  ws.on('message', msg => {
+    try {
+      const data = JSON.parse(msg);
+      if (data.type === 'push_state' && Array.isArray(data.viewers)) {
+        viewerDb.clear();
+        data.viewers.forEach(v => {
+          if (v && v.username) viewerDb.set(v.username, v);
+        });
+        scheduleSaveToFirebase();
+      }
+    } catch (_) {}
+  });
+});
+
+function getOrCreateViewer(username) {
+  const clean = (username || 'Viewer_TikTok').trim();
+  if (!viewerDb.has(clean)) {
+    viewerDb.set(clean, {
+      username: clean,
+      totalPoints: 0,
+      totalMinutesWatched: 0,
+      qualifiedForLeaderboard: false,
+      isOnline: true,
+      currentCycleSeconds: 0,
+      commentedInCurrentCycle: false,
+      giftsCount: 0,
+      commentsCount: 0
+    });
+  }
+  return viewerDb.get(clean);
+}
+
+// Bộ đếm thời gian xem 5 phút chạy trực tiếp trên Server đám mây
+setInterval(() => {
+  let updated = false;
+  viewerDb.forEach(v => {
+    if (!v.isOnline) return;
+    v.currentCycleSeconds += 1;
+    if (v.currentCycleSeconds >= 300) {
+      v.currentCycleSeconds -= 300;
+      v.totalMinutesWatched += 5;
+      v.qualifiedForLeaderboard = true;
+      let earned = 5;
+      if (v.commentedInCurrentCycle) earned += 5;
+      v.totalPoints += earned;
+      v.commentedInCurrentCycle = false;
+      updated = true;
+    }
+  });
+  if (updated) {
+    scheduleSaveToFirebase();
+    broadcastToOverlays({ type: 'sync_all', viewers: Array.from(viewerDb.values()) });
+  }
+}, 1000);
+
+// Kết nối tự động 24/7 tới phòng Live TikTok của bạn
+const tiktokLive = new TikTokLiveConnection(TIKTOK_USERNAME, {
+  processInitialData: false,
+  enableExtendedGiftInfo: true
+});
+
+function connectToRoom() {
+  if (!TIKTOK_USERNAME || TIKTOK_USERNAME === 'username_tiktok_cua_ban') {
+    console.log('⚠️ Vui lòng điền TIKTOK_USERNAME để kết nối phòng live!');
+    return;
+  }
+  tiktokLive.connect().then(state => {
+    console.log(`✅ Đã kết nối phòng Live của @${TIKTOK_USERNAME} (Room ID: ${state.roomId})`);
+  }).catch(() => {
+    setTimeout(connectToRoom, 10000);
+  });
+}
+
+tiktokLive.on('member', data => {
+  const name = data.nickname || data.uniqueId;
+  const v = getOrCreateViewer(name);
+  v.isOnline = true;
+  scheduleSaveToFirebase();
+  broadcastToOverlays({ type: 'join', username: name });
+});
+
+tiktokLive.on('chat', data => {
+  const name = data.nickname || data.uniqueId;
+  const v = getOrCreateViewer(name);
+  v.isOnline = true;
+  v.commentsCount += 1;
+  v.commentedInCurrentCycle = true;
+  scheduleSaveToFirebase();
+  broadcastToOverlays({ type: 'chat', username: name, text: data.comment });
+});
+
+tiktokLive.on('gift', data => {
+  if (data.giftType === 1 && !data.repeatEnd) return;
+  const name = data.nickname || data.uniqueId;
+  const coins = (data.diamondCount || 1) * (data.repeatCount || 1);
+  const v = getOrCreateViewer(name);
+  v.isOnline = true;
+  v.giftsCount += 1;
+  v.totalPoints += coins * 10;
+  scheduleSaveToFirebase();
+  broadcastToOverlays({ type: 'gift', username: name, giftName: data.giftName || 'Quà tặng', coins });
+});
+
+tiktokLive.on('streamEnd', () => {
+  console.log('🛑 Phiên live kết thúc. Đánh dấu toàn bộ viewer Offline và lưu Cloud.');
+  viewerDb.forEach(v => {
+    v.isOnline = false;
+    v.currentCycleSeconds = 0;
+    v.commentedInCurrentCycle = false;
+  });
+  scheduleSaveToFirebase();
+  broadcastToOverlays({ type: 'sync_all', viewers: Array.from(viewerDb.values()) });
+  setTimeout(connectToRoom, 15000);
+});
+
+loadFromFirebase().then(() => {
+  server.listen(PORT, () => {
+    console.log(`🚀 Cloud Server đang chạy tại cổng ${PORT}`);
+    connectToRoom();
+  });
+});

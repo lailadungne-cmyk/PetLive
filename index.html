@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Live Loyalty Pet & BXH Overlay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .bg-studio-stage {
+      background: radial-gradient(circle at 25% 20%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+    }
+    .bg-obs-pure-transparent {
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+    }
+
+    .glass-panel {
+      background: rgba(10, 15, 30, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.85);
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    .tt-badge-lv1 {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      border: 1px solid #bae6fd;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+    }
+    .tt-badge-lv2 {
+      background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
+      border: 1px solid #99f6e4;
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.45);
+    }
+    .tt-badge-lv3 {
+      background: linear-gradient(135deg, #a855f7 0%, #6d28d9 100%);
+      border: 1px solid #e9d5ff;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+    }
+    .tt-badge-lv4 {
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      border: 1px solid #fecdd3;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.6);
+    }
+    .tt-badge-lv5 {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #dc2626 100%);
+      border: 1px solid #fef08a;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.8);
+    }
+
+    @keyframes bannerSlideIn {
+      0% { transform: translate(-50%, -130%) scale(0.85); opacity: 0; }
+      15% { transform: translate(-50%, 0%) scale(1.03); opacity: 1; }
+      22% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      85% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -120%) scale(0.9); opacity: 0; }
+    }
+    .banner-animate {
+      animation: bannerSlideIn 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes epicStageShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-4px, 3px) rotate(-0.35deg); }
+      30% { transform: translate(4px, -3px) rotate(0.35deg); }
+      45% { transform: translate(-3px, -2px) rotate(-0.2deg); }
+      60% { transform: translate(3px, 2px) rotate(0.2deg); }
+      75% { transform: translate(-1.5px, 1px) rotate(0deg); }
+    }
+    .epic-stage-shake {
+      animation: epicStageShake 0.55s ease-out;
+    }
+
+    @keyframes blastPulse {
+      0% { transform: scale(0.72) rotate(-4deg); opacity: 0.85; }
+      50% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+      100% { transform: scale(0.92) rotate(-2deg); opacity: 0.9; }
+    }
+    .epic-blast-aura {
+      animation: blastPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes commanderFistPump {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      45% { transform: translateY(-6px) rotate(-5deg) scale(1.06); }
+    }
+    .epic-fist-pump {
+      animation: commanderFistPump 0.95s ease-in-out infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-150%) skewX(-20deg); }
+      100% { transform: translateX(250%) skewX(-20deg); }
+    }
+    .shimmer-bar::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: shimmerSweep 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-studio-stage text-white w-screen h-screen relative">
+
+  <div id="stageGuideOverlay" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center opacity-25 transition-opacity duration-300">
+    <div class="border-2 border-dashed border-indigo-400/40 rounded-3xl p-8 text-center max-w-lg">
+      <div class="text-xs uppercase tracking-widest text-indigo-300 font-bold mb-2">Cloud LiveFinity Mode</div>
+      <div class="text-xl font-extrabold text-white/90">Khu Vực Hiển Thị Game / Camera Của Bạn</div>
+      <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+        Dữ liệu tự động đồng bộ qua Cloud Server. Dùng link kèm <b>?obs=1</b> trên TikTok Live Studio để làm trong suốt nền!
+      </p>
+    </div>
+  </div>
+
+  <canvas id="petStageCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+  <div id="bannerContainer" class="fixed top-36 left-1/2 z-50 pointer-events-none w-full max-w-xl px-4"></div>
+
+  <!-- DẢI RUY-BĂNG BXH FAN CỨNG NGANG DÀI RỘNG, DÀY DẶN & RÕ NÉT NGAY VIỀN TRÊN -->
+  <div id="top5HudWidget" class="fixed top-2 left-1/2 -translate-x-1/2 z-30 w-[98%] max-w-[1160px] glass-panel rounded-2xl px-4 py-3 transition-all duration-300">
+    <div class="flex items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="flex h-3 w-3 relative">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+        </span>
+        <h2 class="text-sm sm:text-base font-black tracking-wide uppercase text-amber-300 drop-shadow">
+          🏆 TOP FAN CỨNG (ONL)
+        </h2>
+        <span id="onlineCounterBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">
+          0 Onl
+        </span>
+        <span id="cloudSyncBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+          ☁️ Cloud Sync
+        </span>
+      </div>
+      <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-200 font-bold">
+        <span>⏱️ ≥5p lên BXH</span>
+        <span id="sessionClockLabel" class="font-mono text-cyan-300 font-extrabold">00:00</span>
+      </div>
+    </div>
+
+    <div id="hudTop5List" class="grid grid-cols-5 gap-2.5"></div>
+  </div>
+
+  <div id="topRightToolbar" class="fixed top-36 right-4 z-40 flex flex-wrap items-center justify-end gap-2">
+    <button id="obsModeBtn" onclick="toggleObsMode()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 border border-pink-300/30 text-xs font-bold text-white shadow-lg transition active:scale-95">
+      <span>🎥</span>
+      <span>Chế độ OBS (Nền trong suốt)</span>
+    </button>
+  </div>
+
+  <button id="restoreStudioBtn" onclick="toggleObsMode()" class="fixed top-36 right-3 z-50 hidden opacity-0 hover:opacity-100 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/20 text-[11px] font-semibold text-white shadow-lg transition-opacity duration-200">
+    🎛️ Mở Bảng Điều Khiển
+  </button>
+
+  <div id="studioControlDrawer" class="fixed bottom-4 right-4 left-4 md:left-auto md:w-[490px] z-40 glass-panel rounded-2xl p-4 transition-all duration-300 max-h-[70vh] flex flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/10">
+      <div>
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+          <span>☁️</span> Quản Lý & Giả Lập Live (Cloud Sync)
+        </h3>
+        <p class="text-[10px] text-slate-400">Tự động đồng bộ giữa mọi thiết bị qua máy chủ</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="startNewLiveSession()" class="px-2 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold transition">
+          🔄 Phiên Mới
+        </button>
+        <button onclick="exportDatabaseJson()" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition">
+          💾
+        </button>
+        <button onclick="openResetConfirmModal()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/40 text-rose-200 text-[11px] font-bold transition">
+          🧹 Reset Sạch
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-950/60 p-1 rounded-xl mb-3 text-xs font-bold">
+      <button id="tabBtn-sim" onclick="switchStudioTab('sim')" class="py-1.5 rounded-lg bg-pink-600 text-white shadow transition">
+        ⚡ Giả Lập & Test
+      </button>
+      <button id="tabBtn-viewers" onclick="switchStudioTab('viewers')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition">
+        👥 Kho Fan Cứng (<span id="totalDbCount">0</span>)
+      </button>
+    </div>
+
+    <div id="tabContent-sim" class="space-y-3 overflow-y-auto pr-1">
+      <div class="p-2.5 rounded-xl bg-gradient-to-r from-indigo-500/15 via-purple-500/15 to-pink-500/15 border border-indigo-400/25 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-indigo-200">⏱️ Test Chu Kỳ & Mẫu Nhân Vật</div>
+          <div class="text-[10px] text-slate-300">Tua nhanh thời gian hoặc nạp mẫu test</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="advanceWatchTimeForOnline(5)" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow transition active:scale-95">
+            ⏩ +5 phút
+          </button>
+          <button onclick="loadSampleDemoViewers()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-bold transition active:scale-95">
+            🎭 Nạp Mẫu
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-1.5">
+        <select id="viewerSelectDropdown" class="flex-1 bg-slate-900 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white"></select>
+        <input id="newViewerNameInput" type="text" placeholder="Tên viewer mới..." class="w-36 bg-slate-900 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white" />
+        <button onclick="handleJoinNewViewer()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
+          + Vào
+        </button>
+      </div>
+
+      <div class="flex gap-1.5">
+        <input id="chatMessageInput" type="text" placeholder="Nhập chat thử..." class="flex-1 bg-slate-900 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
+        <button onclick="triggerSimChat(false)" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">💬 Chat</button>
+        <button onclick="triggerSimChat(true)" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-xs font-bold text-white">👋 Chào</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5">
+        <button onclick="triggerSimGift('Hoa Hồng', 1)" class="p-2 rounded-xl bg-rose-950/80 border border-rose-500/30 text-left">
+          <div class="text-xs font-bold text-rose-300">🌹 1 xu</div>
+          <div class="text-[10px] text-amber-300">+10đ</div>
+        </button>
+        <button onclick="triggerSimGift('Tim Tay', 10)" class="p-2 rounded-xl bg-pink-950/80 border border-pink-500/30 text-left">
+          <div class="text-xs font-bold text-pink-300">🫶 10 xu</div>
+          <div class="text-[10px] text-amber-300">+100đ</div>
+        </button>
+        <button onclick="triggerSimGift('Corgi', 299)" class="p-2 rounded-xl bg-amber-950/80 border border-amber-500/30 text-left">
+          <div class="text-xs font-bold text-amber-300">🐕 299 xu</div>
+          <div class="text-[10px] text-amber-300">+2,990đ</div>
+        </button>
+        <button onclick="triggerSimGift('Sư Tử', 29999)" class="p-2 rounded-xl bg-red-950/80 border border-yellow-400/40 text-left">
+          <div class="text-xs font-bold text-yellow-300">🦁 VIP</div>
+          <div class="text-[10px] text-yellow-200">+299kđ</div>
+        </button>
+      </div>
+
+      <div class="bg-slate-950/75 rounded-xl p-2.5 border border-white/10">
+        <div id="eventLogBox" class="space-y-1 max-h-24 overflow-y-auto text-[11px] text-slate-300"></div>
+      </div>
+    </div>
+
+    <div id="tabContent-viewers" class="hidden space-y-2 overflow-y-auto pr-1">
+      <div id="viewerDatabaseList" class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-5 border border-rose-500/30">
+      <h3 class="text-base font-extrabold text-rose-300 mb-2">🧹 Xóa Sạch Toàn Bộ Dữ Liệu Cloud?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed mb-4">
+        Toàn bộ dữ liệu trên cả máy chủ Cloud và trình duyệt sẽ được xóa sạch về <b>0 người</b>!
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetConfirmModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-xs font-semibold">Hủy</button>
+        <button onclick="confirmHardReset()" class="px-4 py-1.5 rounded-xl bg-rose-600 text-xs font-bold text-white">Xóa Sạch Về 0</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tiktok_loyalty_pet_db_cloud_v1";
+    let viewerDb = new Map();
+    let previousStageTop5Set = new Set();
+    let sessionElapsedSeconds = 0;
+    let isObsTransparentMode = false;
+    let cloudSocket = null;
+
+    const DEFAULT_SAMPLE_VIEWERS = [
+      { username: "MinhKhoi_VIP", totalPoints: 1850, totalMinutesWatched: 95, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 12, commentsCount: 34 },
+      { username: "ThaoVy_Cute", totalPoints: 920, totalMinutesWatched: 60, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 7, commentsCount: 25 },
+      { username: "HoangNam_Pro", totalPoints: 540, totalMinutesWatched: 45, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 4, commentsCount: 18 },
+      { username: "BaoNgoc_99", totalPoints: 320, totalMinutesWatched: 30, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 2, commentsCount: 14 },
+      { username: "TuanAnh_Gaming", totalPoints: 145, totalMinutesWatched: 20, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 1, commentsCount: 9 }
+    ];
+
+    function loadDatabase(forceClean = false) {
+      if (forceClean) {
+        localStorage.removeItem(STORAGE_KEY);
+        viewerDb.clear();
+        saveDatabase(true);
+        return;
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            viewerDb.clear();
+            parsed.forEach(item => {
+              if (item && item.username) viewerDb.set(item.username, item);
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveDatabase(syncToServer = false) {
+      const list = Array.from(viewerDb.values());
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+      if (syncToServer && cloudSocket && cloudSocket.readyState === WebSocket.OPEN) {
+        cloudSocket.send(JSON.stringify({ type: "push_state", viewers: list }));
+      }
+    }
+
+    function loadSampleDemoViewers() {
+      viewerDb.clear();
+      activePets.clear();
+      previousStageTop5Set.clear();
+      DEFAULT_SAMPLE_VIEWERS.forEach(v => viewerDb.set(v.username, { ...v }));
+      saveDatabase(true);
+      refreshRankingsAndStage({ isInitialLoad: true });
+      appendEventLog("🎭 Đã nạp 5 nhân vật mẫu để test thử giao diện.");
+    }
+
+    function computeLevelProgress(totalPoints) {
+      let level = 0;
+      let remaining = Math.max(0, Math.floor(totalPoints));
+      let nextTierCost = 100;
+      while (remaining >= nextTierCost) {
+        remaining -= nextTierCost;
+        level += 1;
+        nextTierCost = 100 * Math.pow(2, level);
+      }
+      return {
+        level,
+        currentInLevel: remaining,
+        requiredForNext: nextTierCost,
+        percent: Math.min(100, Math.round((remaining / nextTierCost) * 100))
+      };
+    }
+
+    function getTikTokLevelBadgeHtml(level) {
+      if (level < 1) return "";
+      let cls = "tt-badge-lv1", icon = "💎";
+      if (level === 2) { cls = "tt-badge-lv2"; icon = "💠"; }
+      else if (level === 3) { cls = "tt-badge-lv3"; icon = "🔮"; }
+      else if (level === 4) { cls = "tt-badge-lv4"; icon = "👑"; }
+      else if (level >= 5) { cls = "tt-badge-lv5"; icon = "🔥"; }
+      return `<span class="${cls} inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-black text-white tracking-tight shrink-0">${icon}${level}</span>`;
+    }
+
+    const bannerQueue = [];
+    let isShowingBanner = false;
+
+    function enqueueBanner(type, title, subtitle, meta = {}) {
+      bannerQueue.push({ type, title, subtitle, meta });
+      processNextBanner();
+    }
+
+    function triggerEpicStageShake() {
+      const stage = document.getElementById("petStageCanvas");
+      if (!stage) return;
+      stage.classList.remove("epic-stage-shake");
+      void stage.offsetWidth;
+      stage.classList.add("epic-stage-shake");
+    }
+
+    function buildCommanderSvg(isPromote) {
+      const blastInner = isPromote ? "#fde047" : "#67e8f9";
+      const blastOuter = isPromote ? "#ea580c" : "#2563eb";
+      const uniformMain = isPromote ? "#4d5d3b" : "#3b4968";
+      return `
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center select-none">
+          <svg viewBox="0 0 120 120" class="epic-blast-aura w-full h-full overflow-visible">
+            <defs>
+              <radialGradient id="epicExplosionGrad" cx="50%" cy="52%" r="52%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="35%" stop-color="${blastInner}" />
+                <stop offset="75%" stop-color="${blastOuter}" />
+                <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+              </radialGradient>
+            </defs>
+            <polygon points="60,4 72,26 98,14 88,40 116,46 94,64 114,86 86,84 92,112 66,94 56,116 44,92 18,108 26,80 2,78 24,58 6,36 34,38 30,12 52,28"
+              fill="url(#epicExplosionGrad)" stroke="#fef08a" stroke-width="2" />
+          </svg>
+          <svg viewBox="0 0 120 120" class="epic-fist-pump absolute inset-0 w-full h-full overflow-visible">
+            <g transform="translate(66, 8)">
+              <rect x="6" y="16" width="12" height="18" rx="4" fill="${uniformMain}" stroke="#111827" stroke-width="3" />
+              <rect x="3" y="3" width="18" height="15" rx="6" fill="#f3c69f" stroke="#111827" stroke-width="3" />
+            </g>
+            <path d="M26,108 L34,66 L78,66 L88,108 Z" fill="${uniformMain}" stroke="#111827" stroke-width="3.2" stroke-linejoin="round" />
+            <ellipse cx="56" cy="49" rx="18" ry="17" fill="#f3c69f" stroke="#111827" stroke-width="3.2" />
+            <circle cx="48" cy="47" r="2.4" fill="#111827" />
+            <circle cx="64" cy="47" r="2.4" fill="#111827" />
+            <ellipse cx="56" cy="57" rx="5.5" ry="6.5" fill="#7f1d1d" stroke="#111827" stroke-width="2.4" />
+            <path d="M35,34 Q56,22 77,34 L74,23 Q56,15 38,23 Z" fill="${uniformMain}" stroke="#111827" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="56" cy="25" r="4" fill="#facc15" stroke="#111827" stroke-width="2" />
+          </svg>
+        </div>
+      `;
+    }
+
+    function processNextBanner() {
+      if (isShowingBanner || bannerQueue.length === 0) return;
+      isShowingBanner = true;
+      const item = bannerQueue.shift();
+      triggerEpicStageShake();
+
+      const container = document.getElementById("bannerContainer");
+      const el = document.createElement("div");
+      const isPromote = item.type === "promote";
+      const rankBadge = item.meta.rank ? `#${item.meta.rank}` : "TOP 5";
+      const lvBadge = item.meta.level && item.meta.level >= 1 ? `💎 Lv.${item.meta.level}` : "FAN CỨNG";
+
+      el.className = "banner-animate relative flex items-center justify-center mx-auto w-full max-w-lg";
+      el.innerHTML = `
+        <div class="relative flex-1 overflow-hidden rounded-2xl px-3.5 py-2.5 shadow-[0_18px_45px_rgba(0,0,0,0.85)] border-2 ${
+          isPromote
+            ? "bg-gradient-to-r from-red-950/95 via-amber-900/95 to-orange-950/95 border-amber-300"
+            : "bg-gradient-to-r from-slate-950/95 via-indigo-950/95 to-purple-950/95 border-cyan-300"
+        }">
+          <div class="shimmer-bar absolute inset-0 pointer-events-none"></div>
+          <div class="relative z-10 flex items-center gap-2.5">
+            ${buildCommanderSvg(isPromote)}
+            <div class="min-w-0 flex-1 text-left">
+              <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-400 text-slate-950">HẠNG ${escapeHtml(rankBadge)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-white/15 text-white">${escapeHtml(lvBadge)}</span>
+              </div>
+              <div class="text-sm sm:text-base font-black uppercase tracking-tight text-white drop-shadow truncate">
+                ${escapeHtml(item.title)}
+              </div>
+              <div class="text-xs font-bold text-amber-200 truncate">
+                ${escapeHtml(item.subtitle)}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = "";
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.remove();
+        isShowingBanner = false;
+        processNextBanner();
+      }, 4700);
+    }
+
+    const canvas = document.getElementById("petStageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeStageCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeStageCanvas);
+    resizeStageCanvas();
+
+    const OFFICE_PET_STYLES = [
+      { species: "shiba", fur: "#e7b980", furShade: "#d49e62", innerEar: "#f69978", shirt: "#d2e59e", tie: "#5b506b", tieStripe: "#a68da8" },
+      { species: "cat",   fur: "#f7e3c6", furShade: "#e6c79c", innerEar: "#fda4af", shirt: "#bae6fd", tie: "#1e3a8a", tieStripe: "#60a5fa" },
+      { species: "bear",  fur: "#c69c72", furShade: "#a67b51", innerEar: "#f3d5b5", shirt: "#fecdd3", tie: "#881337", tieStripe: "#fb7185" },
+      { species: "bunny", fur: "#fff5f7", furShade: "#ffe4e6", innerEar: "#f9a8d4", shirt: "#fef08a", tie: "#854d0e", tieStripe: "#facc15" }
+    ];
+
+    function hashStringIndex(str, mod) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      }
+      return h % mod;
+    }
+
+    const activePets = new Map();
+    let stageParticles = [];
+
+    function getPerimeterMetrics() {
+      const pad = 42;
+      const topPad = 140;
+      const left = pad;
+      const right = Math.max(left + 120, canvas.width - pad);
+      const top = topPad;
+      const bottom = Math.max(top + 120, canvas.height - pad);
+      const w = right - left;
+      const h = bottom - top;
+      const total = 2 * (w + h);
+      return { left, right, top, bottom, w, h, total };
+    }
+
+    function getPerimeterPoint(dist, m) {
+      let d = ((dist % m.total) + m.total) % m.total;
+      if (d < m.w) return { x: m.left + d, y: m.bottom, edge: "bottom", angle: 0 };
+      d -= m.w;
+      if (d < m.h) return { x: m.right, y: m.bottom - d, edge: "right", angle: -Math.PI / 2 };
+      d -= m.h;
+      if (d < m.w) return { x: m.right - d, y: m.top, edge: "top", angle: Math.PI };
+      d -= m.w;
+      return { x: m.left, y: m.top + d, edge: "left", angle: Math.PI / 2 };
+    }
+
+    class OfficePetEntity {
+      constructor(viewer, globalRank, level) {
+        this.username = viewer.username;
+        this.globalRank = globalRank;
+        this.level = level;
+        this.style = OFFICE_PET_STYLES[hashStringIndex(viewer.username, OFFICE_PET_STYLES.length)];
+
+        const m = getPerimeterMetrics();
+        this.perimeterDist = Math.random() * m.total;
+        const initPt = getPerimeterPoint(this.perimeterDist, m);
+        this.x = initPt.x;
+        this.y = initPt.y;
+        this.edge = initPt.edge;
+        this.edgeAngle = initPt.angle;
+
+        this.dir = Math.random() > 0.5 ? 1 : -1;
+        this.speed = 1.35 + Math.random() * 0.9;
+        this.jumpHeight = 0;
+        this.jumpVy = 0;
+        this.facing = this.dir;
+
+        this.state = "spawning";
+        this.stateTimer = 70;
+        this.spawnProgress = 0;
+        this.animPhase = Math.random() * 10;
+        this.armsRaised = false;
+        this.speechText = "";
+        this.speechTimer = 0;
+        this.leaving = false;
+      }
+
+      syncData(globalRank, level) {
+        if (level > this.level) {
+          this.jumpVy = 11;
+          this.armsRaised = true;
+          this.say(`LÊN LV.${level} RỒI!! ✨`, 260);
+          spawnSparkleBurst(this.x, this.y, 16, "⭐");
+        }
+        this.globalRank = globalRank;
+        this.level = level;
+      }
+
+      say(text, duration = 230) {
+        this.speechText = text;
+        this.speechTimer = duration;
+      }
+
+      reactToGreeting(greeterName) {
+        if (this.leaving) return;
+        this.state = "greet";
+        this.stateTimer = 150;
+        this.armsRaised = true;
+        this.jumpVy = 6.5;
+        const replies = [`Chào ${greeterName} nha! 👋`, `Hello ${greeterName}~ ✨`, `222 chào mừng tới live! 💖`, `Hế lô ${greeterName} nhé! 🥰`];
+        this.say(replies[Math.floor(Math.random() * replies.length)], 240);
+      }
+
+      reactToGift(senderName, giftName) {
+        if (this.leaving) return;
+        this.state = "celebrate";
+        this.stateTimer = 180;
+        this.armsRaised = true;
+        this.jumpVy = 11.5;
+        const cheers = [`Woa woa!! Đỉnh quá! 🤩`, `Cảm ơn ${senderName} nha!! 💖`, `Uầy ${giftName} xịn quá trời!! 🔥`, `Quá dữ luôn ${senderName} ơi!! 🎉`];
+        this.say(cheers[Math.floor(Math.random() * cheers.length)], 250);
+        spawnSparkleBurst(this.x, this.y, 10, "💖");
+      }
+
+      update() {
+        const m = getPerimeterMetrics();
+        if (this.speechTimer > 0) {
+          this.speechTimer--;
+          if (this.speechTimer === 0) this.speechText = "";
+        }
+        if (this.leaving) {
+          this.perimeterDist += this.dir * 6.5;
+          const pt = getPerimeterPoint(this.perimeterDist, m);
+          this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
+          this.animPhase += 0.35;
+          this.spawnProgress = Math.max(0, this.spawnProgress - 0.03);
+          return;
+        }
+        if (this.state === "spawning") {
+          this.spawnProgress = Math.min(1, this.spawnProgress + 0.05);
+          const pt = getPerimeterPoint(this.perimeterDist, m);
+          this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
+          if (this.spawnProgress >= 1) {
+            this.state = "greet";
+            this.armsRaised = true;
+            this.stateTimer = 100;
+            this.say("Xin chào cả nhà! 👋", 180);
+          }
+          return;
+        }
+        if (this.jumpHeight > 0 || this.jumpVy > 0) {
+          this.jumpHeight += this.jumpVy;
+          this.jumpVy -= 0.58;
+          if (this.jumpHeight <= 0) { this.jumpHeight = 0; this.jumpVy = 0; }
+        }
+        this.stateTimer--;
+        if (this.stateTimer <= 0) {
+          this.armsRaised = false;
+          if (Math.random() < 0.72) {
+            this.state = "walk";
+            if (Math.random() < 0.25) this.dir = -this.dir;
+            this.facing = this.dir;
+            this.speed = 1.3 + Math.random() * 1.1;
+            this.stateTimer = 150 + Math.floor(Math.random() * 160);
+          } else {
+            this.state = "idle";
+            this.stateTimer = 75 + Math.floor(Math.random() * 85);
+          }
+        }
+        if (this.state === "walk") {
+          this.perimeterDist += this.dir * this.speed;
+          this.facing = this.dir;
+          this.animPhase += 0.22;
+        } else if (this.state === "celebrate") {
+          if (this.jumpHeight <= 0) this.jumpVy = 9.5;
+          this.animPhase += 0.3;
+        } else {
+          this.animPhase += 0.08;
+        }
+        const pt = getPerimeterPoint(this.perimeterDist, m);
+        this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
+      }
+
+      draw(ctx) {
+        const levelScaleMap = [0.92, 1.0, 1.08, 1.16, 1.24, 1.32];
+        const baseScale = levelScaleMap[Math.min(this.level, levelScaleMap.length - 1)] * 1.5;
+        const scale = baseScale * (this.state === "spawning" || this.leaving ? Math.max(0.05, this.spawnProgress) : 1);
+        const isWalking = this.state === "walk";
+        const bob = isWalking ? Math.abs(Math.sin(this.animPhase)) * -4 : Math.sin(this.animPhase) * -1.5;
+        const squashX = 1 + (isWalking ? Math.sin(this.animPhase * 2) * 0.04 : 0);
+        const squashY = 1 - (isWalking ? Math.sin(this.animPhase * 2) * 0.04 : 0);
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.edgeAngle);
+
+        const shadowRatio = Math.max(0.55, 1 - this.jumpHeight / 140);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.38)";
+        ctx.beginPath();
+        ctx.ellipse(0, 12 * scale, 22 * scale * shadowRatio, 5.5 * scale * shadowRatio, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(0, -this.jumpHeight);
+
+        if (this.level >= 5) {
+          const glowGrad = ctx.createRadialGradient(0, -35 * scale, 6, 0, -35 * scale, 58 * scale);
+          glowGrad.addColorStop(0, "rgba(250, 204, 21, 0.42)");
+          glowGrad.addColorStop(0.6, "rgba(244, 63, 94, 0.18)");
+          glowGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = glowGrad;
+          ctx.beginPath();
+          ctx.arc(0, -35 * scale, 58 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.scale(this.facing * scale * squashX, scale * squashY);
+
+        const outlineColor = "#1e1b18";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (this.level >= 5) {
+          const wingFlap = Math.sin(this.animPhase * 1.6) * 0.18;
+          ctx.save();
+          ctx.translate(-14, -22 + bob);
+          ctx.rotate(-0.2 + wingFlap);
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(-10, -4, 13, 6.5, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (this.level >= 4) {
+          const capeWave = Math.sin(this.animPhase * 1.4) * 3;
+          ctx.fillStyle = "#e11d48";
+          ctx.strokeStyle = outlineColor;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(-12, -24 + bob);
+          ctx.quadraticCurveTo(-28, -8 + bob, -25 + capeWave, 9 + bob);
+          ctx.lineTo(14, 9 + bob);
+          ctx.lineTo(12, -24 + bob);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const footL = isWalking ? Math.sin(this.animPhase) * 5 : -6;
+        const footR = isWalking ? -Math.sin(this.animPhase) * 5 : 6;
+        ctx.fillStyle = this.style.furShade;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(footL, 8, 6.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(footR, 8, 6.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        this.drawPetEars(ctx, bob, outlineColor);
+
+        ctx.fillStyle = this.style.fur;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(-19, -35 + bob);
+        ctx.bezierCurveTo(-19, -53 + bob, 19, -53 + bob, 19, -35 + bob);
+        ctx.bezierCurveTo(23, -29 + bob, 22, -22 + bob, 16, -20 + bob);
+        ctx.lineTo(-16, -20 + bob);
+        ctx.bezierCurveTo(-22, -22 + bob, -23, -29 + bob, -19, -35 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const isSuit = this.level >= 3;
+        ctx.fillStyle = isSuit ? "#1e293b" : this.style.shirt;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(-16, -21 + bob);
+        ctx.lineTo(16, -21 + bob);
+        ctx.lineTo(19, 6 + bob);
+        ctx.lineTo(-19, 6 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (isSuit) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(-7, -21 + bob);
+          ctx.lineTo(7, -21 + bob);
+          ctx.lineTo(0, -5 + bob);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = isSuit ? "#f8fafc" : this.style.shirt;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-11, -21 + bob);
+        ctx.lineTo(-2, -21 + bob);
+        ctx.lineTo(-6, -14 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(11, -21 + bob);
+        ctx.lineTo(2, -21 + bob);
+        ctx.lineTo(6, -14 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = this.level >= 3 ? "#eab308" : this.style.tie;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-2.5, -18 + bob);
+        ctx.lineTo(2.5, -18 + bob);
+        ctx.lineTo(4, -5 + bob);
+        ctx.lineTo(0, -1 + bob);
+        ctx.lineTo(-4, -5 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (this.level >= 1) {
+          ctx.fillStyle = this.level >= 3 ? "#facc15" : "#38bdf8";
+          ctx.strokeStyle = outlineColor;
+          ctx.lineWidth = 1.8;
+          roundRect(ctx, 7, -14 + bob, 7, 9, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        this.drawPetArms(ctx, bob, outlineColor, isSuit ? "#1e293b" : this.style.shirt);
+
+        ctx.fillStyle = "rgba(251, 113, 133, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(-9, -28 + bob, 3.5, 2, 0, 0, Math.PI * 2);
+        ctx.ellipse(12, -28 + bob, 3.5, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = outlineColor;
+        ctx.beginPath();
+        ctx.arc(-6.5, -33 + bob, 2.3, 0, Math.PI * 2);
+        ctx.arc(8.5, -33 + bob, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(1.2, -31.5 + bob, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(-1.8, -29.8 + bob, 3, 0.15 * Math.PI, 0.95 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(4.2, -29.8 + bob, 3, 0.05 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        if (this.level >= 2) {
+          ctx.strokeStyle = "#1e1b18";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-6.5, -33 + bob, 5.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(8.5, -33 + bob, 5.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-1.3, -33 + bob);
+          ctx.lineTo(3.3, -33 + bob);
+          ctx.stroke();
+        }
+
+        if (this.level >= 4) {
+          ctx.save();
+          ctx.translate(0, -50 + bob);
+          ctx.fillStyle = this.level >= 5 ? "#38bdf8" : "#facc15";
+          ctx.strokeStyle = outlineColor;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-9, 2);
+          ctx.lineTo(-11, -9);
+          ctx.lineTo(-4, -4);
+          ctx.lineTo(0, -12);
+          ctx.lineTo(4, -4);
+          ctx.lineTo(11, -9);
+          ctx.lineTo(9, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          if (this.level >= 5) {
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.ellipse(0, -17, 11, 3.2, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (this.level === 2 || this.level === 3) {
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, -35 + bob, 20.5, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+        } else if (this.level === 1) {
+          ctx.strokeStyle = "#15803d";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -48 + bob);
+          ctx.lineTo(0, -55 + bob);
+          ctx.stroke();
+          ctx.fillStyle = "#4ade80";
+          ctx.beginPath();
+          ctx.ellipse(-4, -55 + bob, 4.5, 2.3, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(4, -55 + bob, 4.5, 2.3, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        ctx.restore();
+        ctx.restore();
+
+        const headOffsetDist = (this.level >= 5 ? 84 : this.level >= 4 ? 76 : 66) * scale;
+        let labelX = this.x, labelY = this.y, bubbleDirY = -1;
+
+        if (this.edge === "bottom") { labelY = this.y - headOffsetDist; bubbleDirY = -1; }
+        else if (this.edge === "top") { labelY = this.y + headOffsetDist; bubbleDirY = 1; }
+        else if (this.edge === "right") { labelX = this.x - headOffsetDist - 36; bubbleDirY = -1; }
+        else if (this.edge === "left") { labelX = this.x + headOffsetDist + 36; bubbleDirY = -1; }
+
+        labelX = Math.max(95, Math.min(canvas.width - 95, labelX));
+        labelY = Math.max(150, Math.min(canvas.height - 30, labelY));
+
+        drawOverheadNameplate(ctx, labelX, labelY, this.level, this.username, this.globalRank);
+
+        if (this.speechText) {
+          const bubbleY = labelY + bubbleDirY * 34;
+          ctx.save();
+          ctx.font = "800 13px Inter, sans-serif";
+          let msg = this.speechText;
+          if (msg.length > 30) msg = msg.slice(0, 28) + "...";
+          const bW = Math.max(92, ctx.measureText(msg).width + 24);
+          const bH = 30;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#1e1b18";
+          ctx.lineWidth = 2.4;
+          roundRect(ctx, labelX - bW / 2, bubbleY - bH / 2, bW, bH, 13);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          if (bubbleDirY < 0) {
+            ctx.moveTo(labelX - 5, bubbleY + bH / 2 - 1);
+            ctx.lineTo(labelX + 5, bubbleY + bH / 2 - 1);
+            ctx.lineTo(labelX, bubbleY + bH / 2 + 6);
+          } else {
+            ctx.moveTo(labelX - 5, bubbleY - bH / 2 + 1);
+            ctx.lineTo(labelX + 5, bubbleY - bH / 2 + 1);
+            ctx.lineTo(labelX, bubbleY - bH / 2 - 6);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(msg, labelX, bubbleY);
+          ctx.restore();
+        }
+      }
+
+      drawPetEars(ctx, bob, outlineColor) {
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = outlineColor;
+        if (this.style.species === "bunny") {
+          ctx.fillStyle = this.style.fur;
+          ctx.beginPath(); ctx.ellipse(-9, -56 + bob, 4.8, 13, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(9, -56 + bob, 4.8, 13, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (this.style.species === "bear") {
+          ctx.fillStyle = this.style.fur;
+          ctx.beginPath(); ctx.arc(-14, -46 + bob, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(14, -46 + bob, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = this.style.fur;
+          ctx.beginPath(); ctx.moveTo(-18, -40 + bob); ctx.quadraticCurveTo(-19, -55 + bob, -15, -58 + bob); ctx.quadraticCurveTo(-7, -53 + bob, -5, -46 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = this.style.innerEar;
+          ctx.beginPath(); ctx.moveTo(-15, -42 + bob); ctx.lineTo(-14, -53 + bob); ctx.lineTo(-8, -46 + bob); ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = this.style.fur;
+          ctx.beginPath(); ctx.moveTo(18, -40 + bob); ctx.quadraticCurveTo(19, -55 + bob, 15, -58 + bob); ctx.quadraticCurveTo(7, -53 + bob, 5, -46 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = this.style.innerEar;
+          ctx.beginPath(); ctx.moveTo(15, -42 + bob); ctx.lineTo(14, -53 + bob); ctx.lineTo(8, -46 + bob); ctx.closePath(); ctx.fill();
+        }
+      }
+
+      drawPetArms(ctx, bob, outlineColor, sleeveColor) {
+        ctx.lineWidth = 3.1;
+        ctx.strokeStyle = outlineColor;
+        if (this.armsRaised) {
+          ctx.fillStyle = this.style.fur;
+          ctx.beginPath(); ctx.arc(-20, -29 + bob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = sleeveColor;
+          ctx.beginPath(); roundRect(ctx, -25, -28 + bob, 10, 14, 4); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = this.style.fur;
+          ctx.beginPath(); ctx.arc(20, -29 + bob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = sleeveColor;
+          ctx.beginPath(); roundRect(ctx, 15, -28 + bob, 10, 14, 4); ctx.fill(); ctx.stroke();
+        } else {
+          const swing = this.state === "walk" ? Math.sin(this.animPhase) * 3 : 0;
+          ctx.fillStyle = sleeveColor;
+          ctx.beginPath(); roundRect(ctx, -23, -18 + bob + swing, 8, 14, 4); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); roundRect(ctx, 15, -18 + bob - swing, 8, 14, 4); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+
+    function drawOverheadNameplate(ctx, centerX, centerY, level, username, globalRank) {
+      ctx.save();
+      ctx.font = "800 13px Inter, sans-serif";
+      const hasLevel = level >= 1;
+      const lvLabel = hasLevel ? `💎 Lv.${level}` : "";
+      const rankLabel = `#${globalRank}`;
+      const gap = 7;
+      const lvW = hasLevel ? ctx.measureText(lvLabel).width + 14 : 0;
+      const nameW = ctx.measureText(username).width;
+      const rankW = ctx.measureText(rankLabel).width + 12;
+      const totalW = (hasLevel ? lvW + gap : 0) + nameW + gap + rankW + 20;
+      const pillH = 29;
+      const startX = centerX - totalW / 2;
+
+      ctx.fillStyle = globalRank === 1 ? "rgba(30, 27, 75, 0.94)" : "rgba(15, 23, 42, 0.9)";
+      ctx.strokeStyle = globalRank === 1 ? "#facc15" : "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = globalRank === 1 ? 2.2 : 1.6;
+      roundRect(ctx, startX, centerY - pillH / 2, totalW, pillH, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      let cursorX = startX + 10;
+      if (hasLevel) {
+        const lvBg = level >= 5 ? "#ea580c" : level === 4 ? "#e11d48" : level === 3 ? "#7c3aed" : level === 2 ? "#0d9488" : "#0284c7";
+        ctx.fillStyle = lvBg;
+        roundRect(ctx, cursorX, centerY - 10.5, lvW, 21, 7);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lvLabel, cursorX + lvW / 2, centerY);
+        cursorX += lvW + gap;
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(username, cursorX, centerY);
+      cursorX += nameW + gap;
+
+      ctx.fillStyle = globalRank === 1 ? "#facc15" : "#38bdf8";
+      roundRect(ctx, cursorX, centerY - 10.5, rankW, 21, 7);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 12px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(rankLabel, cursorX + rankW / 2, centerY);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function spawnSparkleBurst(x, y, count, emoji) {
+      for (let i = 0; i < count; i++) {
+        stageParticles.push({
+          x: x + (Math.random() - 0.5) * 44,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: -1.4 - Math.random() * 2.2,
+          alpha: 1,
+          text: emoji,
+          size: 14
+        });
+      }
+    }
+
+    function renderStageLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      activePets.forEach((pet, name) => {
+        pet.update();
+        pet.draw(ctx);
+        if (pet.leaving && pet.spawnProgress <= 0.05) activePets.delete(name);
+      });
+      for (let i = stageParticles.length - 1; i >= 0; i--) {
+        const p = stageParticles[i];
+        p.x += p.vx; p.y += p.vy; p.alpha -= 0.016;
+        if (p.alpha <= 0) { stageParticles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.font = `bold ${p.size}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+      }
+      requestAnimationFrame(renderStageLoop);
+    }
+    renderStageLoop();
+
+    function refreshRankingsAndStage(options = {}) {
+      const allViewers = Array.from(viewerDb.values());
+      const qualifiedList = allViewers
+        .filter(v => v.qualifiedForLeaderboard)
+        .sort((a, b) => b.totalPoints - a.totalPoints || b.totalMinutesWatched - a.totalMinutesWatched);
+
+      const globalRankMap = new Map();
+      qualifiedList.forEach((v, idx) => globalRankMap.set(v.username, idx + 1));
+
+      const top5Online = qualifiedList.filter(v => v.isOnline).slice(0, 5);
+      const currentStageTop5Set = new Set(top5Online.map(v => v.username));
+
+      if (!options.isInitialLoad) {
+        top5Online.forEach(v => {
+          const rank = globalRankMap.get(v.username);
+          const prog = computeLevelProgress(v.totalPoints);
+          if (!previousStageTop5Set.has(v.username)) {
+            if (options.justCameOnlineUser === v.username) {
+              enqueueBanner("welcome", `CHÀO MỪNG ${v.username} QUAY LẠI!`, `Chiến thần Top #${rank} đã tái xuất — Cả sân khấu chào đón!`, { rank, level: prog.level });
+            } else {
+              enqueueBanner("promote", `CHÚC MỪNG ${v.username} THĂNG TOP BXH!`, `Bứt phá lên Top #${rank} — Triệu hồi Pet chiến thần lên sàn!`, { rank, level: prog.level });
+            }
+          }
+        });
+      }
+      previousStageTop5Set = currentStageTop5Set;
+
+      activePets.forEach((pet, username) => {
+        if (!currentStageTop5Set.has(username) && !pet.leaving) {
+          pet.leaving = true;
+          pet.say("Tạm biệt cả nhà nha! 👋", 90);
+        }
+      });
+
+      top5Online.forEach(v => {
+        const globalRank = globalRankMap.get(v.username);
+        const prog = computeLevelProgress(v.totalPoints);
+        if (!activePets.has(v.username)) {
+          activePets.set(v.username, new OfficePetEntity(v, globalRank, prog.level));
+        } else {
+          const pet = activePets.get(v.username);
+          pet.leaving = false;
+          pet.syncData(globalRank, prog.level);
+        }
+      });
+
+      renderTop5Hud(top5Online, globalRankMap, allViewers.filter(v => v.isOnline).length);
+      renderViewerDatabaseTab(allViewers, globalRankMap);
+      refreshViewerDropdown(allViewers);
+      saveDatabase(Boolean(options.syncToServer));
+    }
+
+    function renderTop5Hud(top5Online, globalRankMap, totalOnlineCount) {
+      document.getElementById("onlineCounterBadge").textContent = `${totalOnlineCount} Onl`;
+      const container = document.getElementById("hudTop5List");
+      const slotsHtml = [];
+      for (let i = 0; i < 5; i++) {
+        const v = top5Online[i];
+        if (!v) {
+          slotsHtml.push(`
+            <div class="px-3 py-3 rounded-xl bg-slate-900/80 border border-white/20 flex flex-col justify-center items-center text-center opacity-80">
+              <span class="text-sm font-black text-slate-300">#${i + 1}</span>
+              <span class="text-sm text-slate-400 font-bold truncate w-full mt-0.5">Đang chờ</span>
+            </div>
+          `);
+          continue;
+        }
+        const rank = globalRankMap.get(v.username);
+        const prog = computeLevelProgress(v.totalPoints);
+        const lvBadge = getTikTokLevelBadgeHtml(prog.level);
+        const isFirst = rank === 1;
+        slotsHtml.push(`
+          <div class="px-3 py-3 rounded-xl border ${
+            isFirst ? "bg-gradient-to-b from-amber-500/45 to-amber-900/40 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.4)]" : "bg-slate-900/95 border-white/25"
+          } flex flex-col justify-between min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded text-xs font-black ${isFirst ? "bg-amber-400 text-slate-950" : "bg-sky-400/25 text-sky-200"}">#${rank}</span>
+              ${lvBadge}
+            </div>
+            <div class="text-sm sm:text-base font-black text-white truncate leading-snug drop-shadow">${escapeHtml(v.username)}</div>
+            <div class="text-xs sm:text-sm font-black text-amber-300 leading-snug mt-0.5">${v.totalPoints.toLocaleString()}đ</div>
+          </div>
+        `);
+      }
+      container.innerHTML = slotsHtml.join("");
+    }
+
+    function getOrCreateViewerRecord(username) {
+      const clean = username.trim() || "Viewer_TikTok";
+      if (!viewerDb.has(clean)) {
+        viewerDb.set(clean, {
+          username: clean, totalPoints: 0, totalMinutesWatched: 0, qualifiedForLeaderboard: false,
+          isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 0, commentsCount: 0
+        });
+      }
+      return viewerDb.get(clean);
+    }
+
+    setInterval(() => {
+      sessionElapsedSeconds++;
+      const mins = String(Math.floor(sessionElapsedSeconds / 60)).padStart(2, "0");
+      const secs = String(sessionElapsedSeconds % 60).padStart(2, "0");
+      document.getElementById("sessionClockLabel").textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    function processFiveMinuteMilestone(viewer) {
+      viewer.currentCycleSeconds -= 300;
+      viewer.totalMinutesWatched += 5;
+      viewer.qualifiedForLeaderboard = true;
+      let earned = 5;
+      if (viewer.commentedInCurrentCycle) earned += 5;
+      viewer.totalPoints += earned;
+      viewer.commentedInCurrentCycle = false;
+    }
+
+    function advanceWatchTimeForOnline(minutes) {
+      const addSecs = minutes * 60;
+      viewerDb.forEach(v => {
+        if (!v.isOnline) return;
+        v.currentCycleSeconds += addSecs;
+        while (v.currentCycleSeconds >= 300) processFiveMinuteMilestone(v);
+      });
+      refreshRankingsAndStage({ syncToServer: true });
+    }
+
+    window.onTikTokEvent = function(event) {
+      if (!event) return;
+
+      // Đồng bộ toàn bộ danh sách từ Cloud Server xuống
+      if (event.type === "sync_all" && Array.isArray(event.viewers)) {
+        viewerDb.clear();
+        event.viewers.forEach(v => {
+          if (v && v.username) viewerDb.set(v.username, v);
+        });
+        refreshRankingsAndStage({ isInitialLoad: previousStageTop5Set.size === 0 });
+        return;
+      }
+
+      if (!event.username) return;
+      const viewer = getOrCreateViewerRecord(event.username);
+      const wasOffline = !viewer.isOnline;
+      viewer.isOnline = true;
+
+      if (event.type === "join") {
+        appendEventLog(`👋 <b>${escapeHtml(viewer.username)}</b> vào phòng live.`);
+        refreshRankingsAndStage({ justCameOnlineUser: wasOffline ? viewer.username : null });
+      } else if (event.type === "chat") {
+        const msg = (event.text || "").trim() || "Hello!";
+        viewer.commentsCount += 1;
+        viewer.commentedInCurrentCycle = true;
+        appendEventLog(`💬 <b>${escapeHtml(viewer.username)}</b>: "${escapeHtml(msg)}"`);
+        if (activePets.has(viewer.username)) activePets.get(viewer.username).say(msg, 240);
+        if (/\b(hi|hello|chào|chao|alo|2|22|222|xin chào|helo)\b/.test(msg.toLowerCase())) {
+          activePets.forEach((pet, owner) => { if (owner !== viewer.username) pet.reactToGreeting(viewer.username); });
+        }
+        refreshRankingsAndStage({ justCameOnlineUser: wasOffline ? viewer.username : null });
+      } else if (event.type === "gift") {
+        const coins = Math.max(1, Number(event.coins) || 1);
+        const giftName = event.giftName || "Quà TikTok";
+        viewer.giftsCount += 1;
+        viewer.totalPoints += coins * 10;
+        appendEventLog(`🎁 <b>${escapeHtml(viewer.username)}</b> tặng <b>${escapeHtml(giftName)}</b> (+${(coins * 10).toLocaleString()}đ)`);
+        activePets.forEach(pet => pet.reactToGift(viewer.username, giftName));
+        refreshRankingsAndStage({ justCameOnlineUser: wasOffline ? viewer.username : null });
+      }
+    };
+
+    function applyObsModeState(enableObs) {
+      isObsTransparentMode = Boolean(enableObs);
+      document.body.classList.toggle("bg-studio-stage", !isObsTransparentMode);
+      document.body.classList.toggle("bg-obs-pure-transparent", isObsTransparentMode);
+      document.getElementById("stageGuideOverlay").classList.toggle("hidden", isObsTransparentMode);
+      document.getElementById("topRightToolbar").classList.toggle("hidden", isObsTransparentMode);
+      document.getElementById("studioControlDrawer").classList.toggle("hidden", isObsTransparentMode);
+      document.getElementById("restoreStudioBtn").classList.toggle("hidden", !isObsTransparentMode);
+    }
+
+    function toggleObsMode() { applyObsModeState(!isObsTransparentMode); }
+
+    function switchStudioTab(tabName) {
+      ["sim", "viewers"].forEach(t => {
+        document.getElementById(`tabBtn-${t}`).className = t === tabName
+          ? "py-1.5 rounded-lg bg-pink-600 text-white shadow transition"
+          : "py-1.5 rounded-lg text-slate-300 hover:text-white transition";
+        document.getElementById(`tabContent-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+    }
+
+    function refreshViewerDropdown(allViewers) {
+      const select = document.getElementById("viewerSelectDropdown");
+      document.getElementById("totalDbCount").textContent = allViewers.length;
+      if (allViewers.length === 0) {
+        select.innerHTML = `<option value="">-- Trống --</option>`;
+        return;
+      }
+      select.innerHTML = allViewers.map(v => `<option value="${escapeHtml(v.username)}">${v.isOnline ? "🟢" : "⚫"} ${escapeHtml(v.username)} (${v.totalPoints}đ)</option>`).join("");
+    }
+
+    function handleJoinNewViewer() {
+      const input = document.getElementById("newViewerNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      window.onTikTokEvent({ type: "join", username: name });
+      saveDatabase(true);
+      input.value = "";
+    }
+
+    function triggerSimChat(isGreet) {
+      const username = document.getElementById("viewerSelectDropdown").value || "Fan_Test";
+      const input = document.getElementById("chatMessageInput");
+      const text = input.value.trim() || (isGreet ? "Hello cả nhà nha! 👋" : "Ủng hộ idol hết mình!");
+      window.onTikTokEvent({ type: "chat", username, text });
+      saveDatabase(true);
+      input.value = "";
+    }
+
+    function triggerSimGift(giftName, coins) {
+      const username = document.getElementById("viewerSelectDropdown").value || "Fan_Test";
+      window.onTikTokEvent({ type: "gift", username, giftName, coins });
+      saveDatabase(true);
+    }
+
+    function renderViewerDatabaseTab(allViewers, globalRankMap) {
+      const listEl = document.getElementById("viewerDatabaseList");
+      const sorted = [...allViewers].sort((a, b) => b.totalPoints - a.totalPoints);
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Kho Cloud đang trống sạch (0 khán giả).</div>`;
+        return;
+      }
+      listEl.innerHTML = sorted.map(v => {
+        const rank = globalRankMap.get(v.username);
+        const prog = computeLevelProgress(v.totalPoints);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/80 border border-white/10">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                ${rank ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-white/10 text-amber-300">#${rank}</span>` : ""}
+                ${getTikTokLevelBadgeHtml(prog.level)}
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(v.username)}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tổng: <b class="text-amber-300">${v.totalPoints.toLocaleString()}đ</b> • ${v.totalMinutesWatched}p</div>
+            </div>
+            <button onclick="toggleViewerOnlineStatus('${escapeHtml(v.username)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold ${v.isOnline ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+              ${v.isOnline ? "🟢 Onl" : "⚫ Off"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleViewerOnlineStatus(username) {
+      const v = viewerDb.get(username);
+      if (!v) return;
+      v.isOnline = !v.isOnline;
+      refreshRankingsAndStage({ justCameOnlineUser: v.isOnline ? username : null, syncToServer: true });
+    }
+
+    function startNewLiveSession() {
+      sessionElapsedSeconds = 0;
+      viewerDb.forEach(v => { v.currentCycleSeconds = 0; v.commentedInCurrentCycle = false; });
+      refreshRankingsAndStage({ isInitialLoad: true, syncToServer: true });
+    }
+
+    function exportDatabaseJson() {
+      const blob = new Blob([JSON.stringify(Array.from(viewerDb.values()), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `cloud_pet_backup.json`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openResetConfirmModal() { document.getElementById("resetConfirmModal").classList.remove("hidden"); }
+    function closeResetConfirmModal() { document.getElementById("resetConfirmModal").classList.add("hidden"); }
+    function confirmHardReset() {
+      viewerDb.clear();
+      activePets.clear();
+      previousStageTop5Set.clear();
+      saveDatabase(true);
+      fetch("/api/reset", { method: "POST" }).catch(() => {});
+      refreshRankingsAndStage({ isInitialLoad: true });
+      closeResetConfirmModal();
+    }
+
+    function appendEventLog(html) {
+      const box = document.getElementById("eventLogBox");
+      const row = document.createElement("div");
+      row.innerHTML = html;
+      box.prepend(row);
+      while (box.children.length > 20) box.removeChild(box.lastChild);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function initCloudWebSocket() {
+      const badge = document.getElementById("cloudSyncBadge");
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = window.location.host ? `${proto}//${window.location.host}` : "ws://localhost:3000";
+
+      try {
+        cloudSocket = new WebSocket(wsUrl);
+        cloudSocket.onopen = () => {
+          badge.textContent = "☁️ Cloud Đã Kết Nối";
+          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        };
+        cloudSocket.onmessage = e => {
+          try { window.onTikTokEvent(JSON.parse(e.data)); } catch (_) {}
+        };
+        cloudSocket.onclose = () => {
+          badge.textContent = "☁️ Đang kết nối lại...";
+          setTimeout(initCloudWebSocket, 3000);
+        };
+      } catch (_) {}
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("obs") === "1") applyObsModeState(true);
+    loadDatabase(urlParams.get("clean") === "1");
+    refreshRankingsAndStage({ isInitialLoad: true });
+    initCloudWebSocket();
+  </script>
+</body>
+</html>

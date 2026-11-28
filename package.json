@@ -1,0 +1,16 @@
+{
+  "name": "tiktok-live-loyalty-pet-cloud",
+  "version": "1.0.0",
+  "description": "TikTok Live Loyalty Pet & BXH Overlay Cloud Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.0.0",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
