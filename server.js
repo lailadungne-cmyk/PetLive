@@ -120,6 +120,7 @@ wss.on('connection', ws => {
           if (v && v.username) viewerDb.set(v.username, v);
         });
         scheduleSaveToFirebase();
+        broadcastToOverlays({ type: 'sync_all', viewers: Array.from(viewerDb.values()) });
       }
     } catch (_) {}
   });
