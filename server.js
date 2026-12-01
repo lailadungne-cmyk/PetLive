@@ -3,13 +3,17 @@ const fs = require('fs');
 const path = require('path');
 const tiktokConnector = require('tiktok-live-connector');
 const TikTokLiveConnection = tiktokConnector.TikTokLiveConnection || tiktokConnector.WebcastPushConnection;
+const SignConfig = tiktokConnector.SignConfig;
 const WebSocket = require('ws');
 
 // =========================================================================
 // CẤU HÌNH CỦA BẠN (Tự động làm sạch dấu @ và khoảng trắng thừa)
 // =========================================================================
 const TIKTOK_USERNAME = (process.env.TIKTOK_USERNAME || 'ngyndun').replace(/^@+/, '').trim();
-const EULER_SIGN_API_KEY = (process.env.EULER_SIGN_API_KEY || '').trim();
+const EULER_SIGN_API_KEY = (process.env.EULER_SIGN_API_KEY || process.env.SIGN_API_KEY || '').trim();
+if (EULER_SIGN_API_KEY && SignConfig) {
+  SignConfig.apiKey = EULER_SIGN_API_KEY;
+}
 // Dán link Firebase Realtime Database của bạn vào đây (không có dấu / ở cuối), ví dụ:
 // 'https://tiktok-pet-live-default-rtdb.asia-southeast1.firebasedatabase.app'
 const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || '').replace(/\/$/, '');
