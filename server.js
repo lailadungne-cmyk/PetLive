@@ -6,9 +6,10 @@ const TikTokLiveConnection = tiktokConnector.TikTokLiveConnection || tiktokConne
 const WebSocket = require('ws');
 
 // =========================================================================
-// CẤU HÌNH CỦA BẠN (Có thể điền trực tiếp ở đây hoặc cài trong Environment Variables của Render)
+// CẤU HÌNH CỦA BẠN (Tự động làm sạch dấu @ và khoảng trắng thừa)
 // =========================================================================
-const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME || 'username_tiktok_cua_ban';
+const TIKTOK_USERNAME = (process.env.TIKTOK_USERNAME || 'ngyndun').replace(/^@+/, '').trim();
+const EULER_SIGN_API_KEY = (process.env.EULER_SIGN_API_KEY || '').trim();
 // Dán link Firebase Realtime Database của bạn vào đây (không có dấu / ở cuối), ví dụ:
 // 'https://tiktok-pet-live-default-rtdb.asia-southeast1.firebasedatabase.app'
 const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || '').replace(/\/$/, '');
@@ -64,10 +65,73 @@ function scheduleSaveToFirebase() {
 }
 
 // Khởi tạo HTTP Server phục vụ giao diện index.html & API lấy dữ liệu đồng bộ
+let isTikTokConnected = false;
+let currentRoomId = null;
+let lastTikTokError = '';
+
 const server = http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  if (req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('OK');
+    return;
+  }
+
+  if (req.url === '/api/event' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const ev = JSON.parse(body);
+        if (ev && ev.username) {
+          const v = getOrCreateViewer(ev.username);
+          v.isOnline = true;
+          if (ev.type === 'chat') {
+            v.commentsCount += 1;
+            v.commentedInCurrentCycle = true;
+          } else if (ev.type === 'gift') {
+            const coins = Math.max(1, Number(ev.coins) || 1);
+            v.qualifiedForLeaderboard = true;
+            v.giftsCount += 1;
+            v.totalPoints += coins * 10;
+          }
+          scheduleSaveToFirebase();
+          broadcastToOverlays(ev);
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (e) {
+        res.writeHead(400);
+        res.end('Invalid JSON');
+      }
+    });
+    return;
+  }
+
   if (req.url === '/api/state') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(Array.from(viewerDb.values())));
+    res.end(JSON.stringify({
+      viewers: Array.from(viewerDb.values()),
+      tiktokConnected: isTikTokConnected,
+      roomId: currentRoomId,
+      username: TIKTOK_USERNAME,
+      lastError: lastTikTokError
+    }));
+    return;
+  }
+
+  if (req.url === '/api/reconnect' && req.method === 'POST') {
+    connectToRoom(true);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
     return;
   }
 
@@ -107,7 +171,10 @@ function broadcastToOverlays(payload) {
 wss.on('connection', ws => {
   ws.send(JSON.stringify({
     type: 'sync_all',
-    viewers: Array.from(viewerDb.values())
+    viewers: Array.from(viewerDb.values()),
+    tiktokConnected: isTikTokConnected,
+    username: TIKTOK_USERNAME,
+    lastError: lastTikTokError
   }));
 
   // Nhận lệnh đồng bộ ngược lại từ bảng điều khiển (nếu có chỉnh sửa tay/reset)
@@ -168,68 +235,119 @@ setInterval(() => {
 }, 1000);
 
 // Kết nối tự động 24/7 tới phòng Live TikTok của bạn
-const tiktokLive = new TikTokLiveConnection(TIKTOK_USERNAME, {
-  processInitialData: false,
-  enableExtendedGiftInfo: true
-});
+let tiktokLive = null;
+let reconnectTimer = null;
 
-function connectToRoom() {
+function connectToRoom(force = false) {
   if (!TIKTOK_USERNAME || TIKTOK_USERNAME === 'username_tiktok_cua_ban') {
     console.log('⚠️ Vui lòng điền TIKTOK_USERNAME để kết nối phòng live!');
     return;
   }
-  tiktokLive.connect().then(state => {
-    console.log(`✅ Đã kết nối phòng Live của @${TIKTOK_USERNAME} (Room ID: ${state.roomId})`);
-  }).catch(() => {
-    setTimeout(connectToRoom, 10000);
-  });
+  if (isTikTokConnected && !force) return;
+
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+
+    const connOptions = {
+      processInitialData: false,
+      enableExtendedGiftInfo: true,
+      requestPollingIntervalMs: 2000,
+      fetchRoomInfoOnConnect: true
+    };
+    if (EULER_SIGN_API_KEY) {
+      connOptions.signApiKey = EULER_SIGN_API_KEY;
+    }
+
+    tiktokLive = new TikTokLiveConnection(TIKTOK_USERNAME, connOptions);
+
+    tiktokLive.on('member', data => {
+      const name = data.nickname || data.uniqueId;
+      const v = getOrCreateViewer(name);
+      v.isOnline = true;
+      scheduleSaveToFirebase();
+      broadcastToOverlays({ type: 'join', username: name });
+    });
+
+    tiktokLive.on('chat', data => {
+      const name = data.nickname || data.uniqueId;
+      const v = getOrCreateViewer(name);
+      v.isOnline = true;
+      v.commentsCount += 1;
+      v.commentedInCurrentCycle = true;
+      scheduleSaveToFirebase();
+      broadcastToOverlays({ type: 'chat', username: name, text: data.comment });
+    });
+
+    tiktokLive.on('gift', data => {
+      if (data.giftType === 1 && !data.repeatEnd) return;
+      const name = data.nickname || data.uniqueId;
+      const coins = (data.diamondCount || 1) * (data.repeatCount || 1);
+      const v = getOrCreateViewer(name);
+      v.isOnline = true;
+      v.qualifiedForLeaderboard = true; // Tặng quà -> lên thẳng BXH & triệu hồi Pet ngay!
+      v.giftsCount += 1;
+      v.totalPoints += coins * 10;
+      scheduleSaveToFirebase();
+      broadcastToOverlays({ type: 'gift', username: name, giftName: data.giftName || 'Quà tặng', coins });
+    });
+
+    tiktokLive.on('streamEnd', () => {
+      console.log('🛑 Phiên live kết thúc. Đánh dấu toàn bộ viewer Offline và lưu Cloud.');
+      isTikTokConnected = false;
+      currentRoomId = null;
+      viewerDb.forEach(v => {
+        v.isOnline = false;
+        v.currentCycleSeconds = 0;
+        v.commentedInCurrentCycle = false;
+      });
+      scheduleSaveToFirebase();
+      broadcastToOverlays({
+        type: 'sync_all',
+        viewers: Array.from(viewerDb.values()),
+        tiktokConnected: false,
+        username: TIKTOK_USERNAME
+      });
+      reconnectTimer = setTimeout(() => connectToRoom(true), 10000);
+    });
+
+    tiktokLive.on('disconnected', () => {
+      isTikTokConnected = false;
+      broadcastToOverlays({ type: 'tiktok_status', connected: false, username: TIKTOK_USERNAME, error: lastTikTokError });
+      reconnectTimer = setTimeout(() => connectToRoom(true), 8000);
+    });
+
+    tiktokLive.connect().then(state => {
+      isTikTokConnected = true;
+      currentRoomId = state.roomId;
+      lastTikTokError = '';
+      console.log(`✅ Đã kết nối phòng Live của @${TIKTOK_USERNAME} (Room ID: ${state.roomId})`);
+      broadcastToOverlays({ type: 'tiktok_status', connected: true, username: TIKTOK_USERNAME });
+    }).catch(err => {
+      isTikTokConnected = false;
+      lastTikTokError = err.message || String(err);
+      console.log(`⏳ Chưa thấy @${TIKTOK_USERNAME} bật Live (${lastTikTokError}). Thử lại sau 8s...`);
+      broadcastToOverlays({ type: 'tiktok_status', connected: false, username: TIKTOK_USERNAME, error: lastTikTokError });
+      reconnectTimer = setTimeout(() => connectToRoom(true), 8000);
+    });
+  } catch (err) {
+    isTikTokConnected = false;
+    reconnectTimer = setTimeout(() => connectToRoom(true), 8000);
+  }
 }
 
-tiktokLive.on('member', data => {
-  const name = data.nickname || data.uniqueId;
-  const v = getOrCreateViewer(name);
-  v.isOnline = true;
-  scheduleSaveToFirebase();
-  broadcastToOverlays({ type: 'join', username: name });
-});
-
-tiktokLive.on('chat', data => {
-  const name = data.nickname || data.uniqueId;
-  const v = getOrCreateViewer(name);
-  v.isOnline = true;
-  v.commentsCount += 1;
-  v.commentedInCurrentCycle = true;
-  scheduleSaveToFirebase();
-  broadcastToOverlays({ type: 'chat', username: name, text: data.comment });
-});
-
-tiktokLive.on('gift', data => {
-  if (data.giftType === 1 && !data.repeatEnd) return;
-  const name = data.nickname || data.uniqueId;
-  const coins = (data.diamondCount || 1) * (data.repeatCount || 1);
-  const v = getOrCreateViewer(name);
-  v.isOnline = true;
-  v.giftsCount += 1;
-  v.totalPoints += coins * 10;
-  scheduleSaveToFirebase();
-  broadcastToOverlays({ type: 'gift', username: name, giftName: data.giftName || 'Quà tặng', coins });
-});
-
-tiktokLive.on('streamEnd', () => {
-  console.log('🛑 Phiên live kết thúc. Đánh dấu toàn bộ viewer Offline và lưu Cloud.');
-  viewerDb.forEach(v => {
-    v.isOnline = false;
-    v.currentCycleSeconds = 0;
-    v.commentedInCurrentCycle = false;
-  });
-  scheduleSaveToFirebase();
-  broadcastToOverlays({ type: 'sync_all', viewers: Array.from(viewerDb.values()) });
-  setTimeout(connectToRoom, 15000);
-});
+// Chống ngủ đông tự động khi đang có người mở Overlay hoặc đang Live
+setInterval(() => {
+  const selfUrl = process.env.RENDER_EXTERNAL_URL;
+  if (selfUrl && (wss.clients.size > 0 || isTikTokConnected)) {
+    fetch(`${selfUrl}/health`).catch(() => {});
+  }
+}, 240000);
 
 loadFromFirebase().then(() => {
   server.listen(PORT, () => {
     console.log(`🚀 Cloud Server đang chạy tại cổng ${PORT}`);
-    connectToRoom();
+    connectToRoom(true);
   });
 });
