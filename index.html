@@ -137,36 +137,39 @@
 
   <canvas id="petStageCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
 
-  <div id="bannerContainer" class="fixed top-36 left-1/2 z-50 pointer-events-none w-full max-w-xl px-4"></div>
+  <div id="bannerContainer" class="fixed top-24 left-1/2 z-50 pointer-events-none w-full max-w-lg px-4"></div>
 
-  <!-- DẢI RUY-BĂNG BXH FAN CỨNG NGANG DÀI RỘNG, DÀY DẶN & RÕ NÉT NGAY VIỀN TRÊN -->
-  <div id="top5HudWidget" class="fixed top-2 left-1/2 -translate-x-1/2 z-30 w-[98%] max-w-[1160px] glass-panel rounded-2xl px-4 py-3 transition-all duration-300">
-    <div class="flex items-center justify-between gap-2 mb-2.5">
-      <div class="flex items-center gap-2">
-        <span class="flex h-3 w-3 relative">
+  <!-- DẢI RUY-BĂNG BXH FAN CỨNG THU GỌN (NẰM GỌN TRONG KHUNG GIỮA VIỀN TRÊN & CÓ AVATAR BÊN PHẢI) -->
+  <div id="top5HudWidget" class="fixed top-1.5 left-1/2 -translate-x-1/2 z-30 w-[76%] max-w-[720px] glass-panel rounded-xl px-2.5 py-1.5 transition-all duration-300">
+    <div class="flex items-center justify-between gap-1.5 mb-1">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="flex h-2 w-2 relative shrink-0">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
         </span>
-        <h2 class="text-sm sm:text-base font-black tracking-wide uppercase text-amber-300 drop-shadow">
-          🏆 TOP FAN CỨNG (ONL)
+        <h2 class="text-[11px] font-black tracking-wide uppercase text-amber-300 drop-shadow truncate">
+          🏆 TOP FAN (ONL)
         </h2>
-        <span id="onlineCounterBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">
+        <span id="onlineCounterBadge" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 shrink-0">
           0 Onl
         </span>
-        <span id="cloudSyncBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-          ☁️ Cloud Sync
+        <span id="cloudSyncBadge" class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 shrink-0">
+          ☁️ Sync
+        </span>
+        <span id="tiktokLiveBadge" class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">
+          📡 Chờ Live...
         </span>
       </div>
-      <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-200 font-bold">
-        <span>⏱️ ≥5p lên BXH</span>
+      <div class="flex items-center gap-2 text-[10px] text-slate-200 font-bold shrink-0">
+        <span class="hidden sm:inline">⏱️ ≥5p</span>
         <span id="sessionClockLabel" class="font-mono text-cyan-300 font-extrabold">00:00</span>
       </div>
     </div>
 
-    <div id="hudTop5List" class="grid grid-cols-5 gap-2.5"></div>
+    <div id="hudTop5List" class="grid grid-cols-5 gap-1.5"></div>
   </div>
 
-  <div id="topRightToolbar" class="fixed top-36 right-4 z-40 flex flex-wrap items-center justify-end gap-2">
+  <div id="topRightToolbar" class="fixed top-24 right-4 z-40 flex flex-wrap items-center justify-end gap-2">
     <button id="obsModeBtn" onclick="toggleObsMode()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 border border-pink-300/30 text-xs font-bold text-white shadow-lg transition active:scale-95">
       <span>🎥</span>
       <span>Chế độ OBS (Nền trong suốt)</span>
@@ -288,11 +291,11 @@
     let cloudSocket = null;
 
     const DEFAULT_SAMPLE_VIEWERS = [
-      { username: "MinhKhoi_VIP", totalPoints: 1850, totalMinutesWatched: 95, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 12, commentsCount: 34 },
-      { username: "ThaoVy_Cute", totalPoints: 920, totalMinutesWatched: 60, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 7, commentsCount: 25 },
-      { username: "HoangNam_Pro", totalPoints: 540, totalMinutesWatched: 45, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 4, commentsCount: 18 },
-      { username: "BaoNgoc_99", totalPoints: 320, totalMinutesWatched: 30, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 2, commentsCount: 14 },
-      { username: "TuanAnh_Gaming", totalPoints: 145, totalMinutesWatched: 20, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 1, commentsCount: 9 }
+      { username: "MinhKhoi_VIP", avatar: "", totalPoints: 1850, totalMinutesWatched: 95, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 12, commentsCount: 34 },
+      { username: "ThaoVy_Cute", avatar: "", totalPoints: 920, totalMinutesWatched: 60, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 7, commentsCount: 25 },
+      { username: "HoangNam_Pro", avatar: "", totalPoints: 540, totalMinutesWatched: 45, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 4, commentsCount: 18 },
+      { username: "BaoNgoc_99", avatar: "", totalPoints: 320, totalMinutesWatched: 30, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 2, commentsCount: 14 },
+      { username: "TuanAnh_Gaming", avatar: "", totalPoints: 145, totalMinutesWatched: 20, qualifiedForLeaderboard: true, isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 1, commentsCount: 9 }
     ];
 
     function loadDatabase(forceClean = false) {
@@ -491,8 +494,8 @@
     let stageParticles = [];
 
     function getPerimeterMetrics() {
-      const pad = 42;
-      const topPad = 140;
+      const pad = 38;
+      const topPad = 96;
       const left = pad;
       const right = Math.max(left + 120, canvas.width - pad);
       const top = topPad;
@@ -536,10 +539,12 @@
         this.facing = this.dir;
 
         this.state = "spawning";
-        this.stateTimer = 70;
+        this.stateTimer = 65;
         this.spawnProgress = 0;
         this.animPhase = Math.random() * 10;
         this.armsRaised = false;
+        this.holdingGiftSign = "";
+        this.giftSignTimer = 0;
         this.speechText = "";
         this.speechTimer = 0;
         this.leaving = false;
@@ -573,54 +578,86 @@
 
       reactToGift(senderName, giftName) {
         if (this.leaving) return;
-        this.state = "celebrate";
-        this.stateTimer = 180;
-        this.armsRaised = true;
-        this.jumpVy = 11.5;
-        const cheers = [`Woa woa!! Đỉnh quá! 🤩`, `Cảm ơn ${senderName} nha!! 💖`, `Uầy ${giftName} xịn quá trời!! 🔥`, `Quá dữ luôn ${senderName} ơi!! 🎉`];
-        this.say(cheers[Math.floor(Math.random() * cheers.length)], 250);
-        spawnSparkleBurst(this.x, this.y, 10, "💖");
+        if (this.username === senderName) {
+          // Đúng người vừa tặng quà: đứng yên tại chỗ & hai tay giơ cao tấm bảng ghi tên quà!
+          this.state = "holding_gift";
+          this.stateTimer = 260;
+          this.armsRaised = true;
+          this.holdingGiftSign = `🎁 ${giftName}`;
+          this.giftSignTimer = 260;
+          this.jumpVy = 7.5;
+          this.speechText = "";
+          this.speechTimer = 0;
+          spawnSparkleBurst(this.x, this.y, 14, "💖");
+        } else {
+          // Các nhân vật khác nhảy nhót cổ vũ
+          this.state = "celebrate";
+          this.stateTimer = 150;
+          this.armsRaised = true;
+          this.jumpVy = 9.5;
+          const cheers = [`Woa đỉnh quá! 🤩`, `Cảm ơn ${senderName}!! 💖`, `${giftName} xịn quá!! 🔥`];
+          this.say(cheers[Math.floor(Math.random() * cheers.length)], 210);
+        }
       }
 
-      update() {
+      update(dt = 1) {
         const m = getPerimeterMetrics();
         if (this.speechTimer > 0) {
-          this.speechTimer--;
+          this.speechTimer = Math.max(0, this.speechTimer - dt);
           if (this.speechTimer === 0) this.speechText = "";
         }
+        if (this.giftSignTimer > 0) {
+          this.giftSignTimer = Math.max(0, this.giftSignTimer - dt);
+          if (this.giftSignTimer === 0) {
+            this.holdingGiftSign = "";
+            this.armsRaised = false;
+            if (this.state === "holding_gift") {
+              this.state = "walk";
+              this.stateTimer = 140;
+            }
+          }
+        }
         if (this.leaving) {
-          this.perimeterDist += this.dir * 6.5;
+          this.perimeterDist += this.dir * 6.5 * dt;
           const pt = getPerimeterPoint(this.perimeterDist, m);
           this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
-          this.animPhase += 0.35;
-          this.spawnProgress = Math.max(0, this.spawnProgress - 0.03);
+          this.animPhase += 0.35 * dt;
+          this.spawnProgress = Math.max(0, this.spawnProgress - 0.03 * dt);
           return;
         }
         if (this.state === "spawning") {
-          this.spawnProgress = Math.min(1, this.spawnProgress + 0.05);
+          this.spawnProgress = Math.min(1, this.spawnProgress + 0.055 * dt);
           const pt = getPerimeterPoint(this.perimeterDist, m);
           this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
           if (this.spawnProgress >= 1) {
             this.state = "greet";
             this.armsRaised = true;
-            this.stateTimer = 100;
-            this.say("Xin chào cả nhà! 👋", 180);
+            this.stateTimer = 95;
+            this.say("Xin chào cả nhà! 👋", 170);
           }
           return;
         }
         if (this.jumpHeight > 0 || this.jumpVy > 0) {
-          this.jumpHeight += this.jumpVy;
-          this.jumpVy -= 0.58;
+          this.jumpHeight += this.jumpVy * dt;
+          this.jumpVy -= 0.58 * dt;
           if (this.jumpHeight <= 0) { this.jumpHeight = 0; this.jumpVy = 0; }
         }
-        this.stateTimer--;
+        if (this.state === "holding_gift") {
+          // Đứng yên tại chỗ, hai tay giơ cao bảng quà tặng
+          this.armsRaised = true;
+          this.animPhase += 0.1 * dt;
+          const pt = getPerimeterPoint(this.perimeterDist, m);
+          this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
+          return;
+        }
+        this.stateTimer -= dt;
         if (this.stateTimer <= 0) {
           this.armsRaised = false;
           if (Math.random() < 0.72) {
             this.state = "walk";
             if (Math.random() < 0.25) this.dir = -this.dir;
             this.facing = this.dir;
-            this.speed = 1.3 + Math.random() * 1.1;
+            this.speed = 1.45 + Math.random() * 0.95;
             this.stateTimer = 150 + Math.floor(Math.random() * 160);
           } else {
             this.state = "idle";
@@ -628,14 +665,14 @@
           }
         }
         if (this.state === "walk") {
-          this.perimeterDist += this.dir * this.speed;
+          this.perimeterDist += this.dir * this.speed * dt;
           this.facing = this.dir;
-          this.animPhase += 0.22;
+          this.animPhase += 0.22 * dt;
         } else if (this.state === "celebrate") {
           if (this.jumpHeight <= 0) this.jumpVy = 9.5;
-          this.animPhase += 0.3;
+          this.animPhase += 0.3 * dt;
         } else {
-          this.animPhase += 0.08;
+          this.animPhase += 0.08 * dt;
         }
         const pt = getPerimeterPoint(this.perimeterDist, m);
         this.x = pt.x; this.y = pt.y; this.edge = pt.edge; this.edgeAngle = pt.angle;
@@ -895,7 +932,49 @@
         ctx.restore();
         ctx.restore();
 
-        const headOffsetDist = (this.level >= 5 ? 84 : this.level >= 4 ? 76 : 66) * scale;
+        // Tấm bảng phần quà được hai tay nhân vật giơ cao phía trên đầu khi tặng quà
+        if (this.holdingGiftSign) {
+          const signDist = (this.level >= 5 ? 74 : this.level >= 4 ? 66 : 58) * scale;
+          let sx = this.x, sy = this.y;
+          if (this.edge === "bottom") sy = this.y - signDist;
+          else if (this.edge === "top") sy = this.y + signDist;
+          else if (this.edge === "right") sx = this.x - signDist - 24;
+          else if (this.edge === "left") sx = this.x + signDist + 24;
+
+          sx = Math.max(85, Math.min(canvas.width - 85, sx));
+          sy = Math.max(105, Math.min(canvas.height - 25, sy));
+
+          ctx.save();
+          ctx.font = "900 13px Inter, sans-serif";
+          let label = this.holdingGiftSign;
+          if (label.length > 24) label = label.slice(0, 22) + "...";
+          const boardW = Math.max(110, ctx.measureText(label).width + 26);
+          const boardH = 34;
+
+          // Cán bảng gỗ nối xuống hai tay nhân vật
+          ctx.fillStyle = "#92400e";
+          ctx.strokeStyle = "#1e1b18";
+          ctx.lineWidth = 2;
+          ctx.fillRect(sx - 3, sy + boardH / 2 - 2, 6, 14);
+          ctx.strokeRect(sx - 3, sy + boardH / 2 - 2, 6, 14);
+
+          // Khung bảng vàng viền gỗ nổi bật
+          ctx.fillStyle = "#fef08a";
+          ctx.strokeStyle = "#92400e";
+          ctx.lineWidth = 3;
+          roundRect(ctx, sx - boardW / 2, sy - boardH / 2, boardW, boardH, 9);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#7c2d12";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, sx, sy);
+          ctx.restore();
+        }
+
+        const extraSignOffset = this.holdingGiftSign ? 44 : 0;
+        const headOffsetDist = (this.level >= 5 ? 84 : this.level >= 4 ? 76 : 66) * scale + extraSignOffset;
         let labelX = this.x, labelY = this.y, bubbleDirY = -1;
 
         if (this.edge === "bottom") { labelY = this.y - headOffsetDist; bubbleDirY = -1; }
@@ -904,7 +983,7 @@
         else if (this.edge === "left") { labelX = this.x + headOffsetDist + 36; bubbleDirY = -1; }
 
         labelX = Math.max(95, Math.min(canvas.width - 95, labelX));
-        labelY = Math.max(150, Math.min(canvas.height - 30, labelY));
+        labelY = Math.max(105, Math.min(canvas.height - 25, labelY));
 
         drawOverheadNameplate(ctx, labelX, labelY, this.level, this.username, this.globalRank);
 
@@ -1070,16 +1149,21 @@
       }
     }
 
-    function renderStageLoop() {
+    let lastFrameTimestamp = performance.now();
+    function renderStageLoop(now = performance.now()) {
+      const rawDt = (now - lastFrameTimestamp) / 16.6667;
+      const dt = Math.min(2.5, Math.max(0.25, rawDt || 1));
+      lastFrameTimestamp = now;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       activePets.forEach((pet, name) => {
-        pet.update();
+        pet.update(dt);
         pet.draw(ctx);
         if (pet.leaving && pet.spawnProgress <= 0.05) activePets.delete(name);
       });
       for (let i = stageParticles.length - 1; i >= 0; i--) {
         const p = stageParticles[i];
-        p.x += p.vx; p.y += p.vy; p.alpha -= 0.016;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.alpha -= 0.016 * dt;
         if (p.alpha <= 0) { stageParticles.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = p.alpha;
@@ -1090,7 +1174,7 @@
       }
       requestAnimationFrame(renderStageLoop);
     }
-    renderStageLoop();
+    requestAnimationFrame(renderStageLoop);
 
     function refreshRankingsAndStage(options = {}) {
       const allViewers = Array.from(viewerDb.values());
@@ -1144,6 +1228,25 @@
       saveDatabase(Boolean(options.syncToServer));
     }
 
+    function buildAvatarSlotHtml(viewer) {
+      const initial = escapeHtml((viewer.username || "?").charAt(0).toUpperCase());
+      if (viewer.avatar) {
+        return `
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-white/25 bg-slate-800 shrink-0 relative">
+            <img src="${escapeHtml(viewer.avatar)}" alt="" referrerpolicy="no-referrer"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              class="w-full h-full object-cover" />
+            <div style="display:none" class="w-full h-full items-center justify-center bg-gradient-to-br from-indigo-500 to-pink-600 text-xs font-black text-white">${initial}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/25 bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-600 flex items-center justify-center text-xs sm:text-sm font-black text-white shrink-0">
+          ${initial}
+        </div>
+      `;
+    }
+
     function renderTop5Hud(top5Online, globalRankMap, totalOnlineCount) {
       document.getElementById("onlineCounterBadge").textContent = `${totalOnlineCount} Onl`;
       const container = document.getElementById("hudTop5List");
@@ -1152,9 +1255,12 @@
         const v = top5Online[i];
         if (!v) {
           slotsHtml.push(`
-            <div class="px-3 py-3 rounded-xl bg-slate-900/80 border border-white/20 flex flex-col justify-center items-center text-center opacity-80">
-              <span class="text-sm font-black text-slate-300">#${i + 1}</span>
-              <span class="text-sm text-slate-400 font-bold truncate w-full mt-0.5">Đang chờ</span>
+            <div class="px-2 py-1.5 rounded-lg bg-slate-900/80 border border-white/15 flex items-center justify-between gap-1.5 opacity-75">
+              <div class="min-w-0">
+                <span class="text-[10px] font-black text-slate-300 block">#${i + 1}</span>
+                <span class="text-[10px] text-slate-400 font-bold truncate block">Đang chờ</span>
+              </div>
+              <div class="w-9 h-9 rounded-lg border border-dashed border-white/15 bg-slate-950/60 flex items-center justify-center text-[10px] text-slate-500 shrink-0">?</div>
             </div>
           `);
           continue;
@@ -1164,28 +1270,33 @@
         const lvBadge = getTikTokLevelBadgeHtml(prog.level);
         const isFirst = rank === 1;
         slotsHtml.push(`
-          <div class="px-3 py-3 rounded-xl border ${
-            isFirst ? "bg-gradient-to-b from-amber-500/45 to-amber-900/40 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.4)]" : "bg-slate-900/95 border-white/25"
-          } flex flex-col justify-between min-w-0">
-            <div class="flex items-center justify-between gap-1.5 mb-1">
-              <span class="px-2 py-0.5 rounded text-xs font-black ${isFirst ? "bg-amber-400 text-slate-950" : "bg-sky-400/25 text-sky-200"}">#${rank}</span>
-              ${lvBadge}
+          <div class="px-2 py-1.5 rounded-lg border ${
+            isFirst ? "bg-gradient-to-br from-amber-500/40 to-amber-950/50 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.35)]" : "bg-slate-900/95 border-white/20"
+          } flex items-center justify-between gap-1.5 min-w-0">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 mb-0.5">
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-black ${isFirst ? "bg-amber-400 text-slate-950" : "bg-sky-400/25 text-sky-200"}">#${rank}</span>
+                ${lvBadge}
+              </div>
+              <div class="text-xs font-black text-white truncate leading-tight drop-shadow">${escapeHtml(v.username)}</div>
+              <div class="text-[10px] font-extrabold text-amber-300 leading-tight">${v.totalPoints.toLocaleString()}đ</div>
             </div>
-            <div class="text-sm sm:text-base font-black text-white truncate leading-snug drop-shadow">${escapeHtml(v.username)}</div>
-            <div class="text-xs sm:text-sm font-black text-amber-300 leading-snug mt-0.5">${v.totalPoints.toLocaleString()}đ</div>
+            ${buildAvatarSlotHtml(v)}
           </div>
         `);
       }
       container.innerHTML = slotsHtml.join("");
     }
 
-    function getOrCreateViewerRecord(username) {
+    function getOrCreateViewerRecord(username, avatar = "") {
       const clean = username.trim() || "Viewer_TikTok";
       if (!viewerDb.has(clean)) {
         viewerDb.set(clean, {
-          username: clean, totalPoints: 0, totalMinutesWatched: 0, qualifiedForLeaderboard: false,
+          username: clean, avatar: avatar || "", totalPoints: 0, totalMinutesWatched: 0, qualifiedForLeaderboard: false,
           isOnline: true, currentCycleSeconds: 0, commentedInCurrentCycle: false, giftsCount: 0, commentsCount: 0
         });
+      } else if (avatar) {
+        viewerDb.get(clean).avatar = avatar;
       }
       return viewerDb.get(clean);
     }
@@ -1220,8 +1331,19 @@
     window.onTikTokEvent = function(event) {
       if (!event) return;
 
+      if (event.type === "tiktok_status") {
+        updateTikTokStatusBadge(Boolean(event.connected), event.username);
+        if (!event.connected && event.error) {
+          appendEventLog(`⚠️ Server Render báo: <span class="text-amber-300">${escapeHtml(event.error)}</span>`);
+        }
+        return;
+      }
+
       // Đồng bộ toàn bộ danh sách từ Cloud Server xuống
       if (event.type === "sync_all" && Array.isArray(event.viewers)) {
+        if (typeof event.tiktokConnected === "boolean") {
+          updateTikTokStatusBadge(event.tiktokConnected, event.username);
+        }
         viewerDb.clear();
         event.viewers.forEach(v => {
           if (v && v.username) viewerDb.set(v.username, v);
@@ -1231,7 +1353,7 @@
       }
 
       if (!event.username) return;
-      const viewer = getOrCreateViewerRecord(event.username);
+      const viewer = getOrCreateViewerRecord(event.username, event.avatar || "");
       const wasOffline = !viewer.isOnline;
       viewer.isOnline = true;
 
@@ -1251,6 +1373,7 @@
       } else if (event.type === "gift") {
         const coins = Math.max(1, Number(event.coins) || 1);
         const giftName = event.giftName || "Quà TikTok";
+        viewer.qualifiedForLeaderboard = true; // Tặng quà -> lên thẳng BXH & triệu hồi Pet ngay!
         viewer.giftsCount += 1;
         viewer.totalPoints += coins * 10;
         appendEventLog(`🎁 <b>${escapeHtml(viewer.username)}</b> tặng <b>${escapeHtml(giftName)}</b> (+${(coins * 10).toLocaleString()}đ)`);
@@ -1258,6 +1381,18 @@
         refreshRankingsAndStage({ justCameOnlineUser: wasOffline ? viewer.username : null });
       }
     };
+
+    function updateTikTokStatusBadge(connected, username) {
+      const badge = document.getElementById("tiktokLiveBadge");
+      if (!badge) return;
+      if (connected) {
+        badge.textContent = `🔴 Live @${username || "TikTok"}`;
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40";
+      } else {
+        badge.textContent = `📡 Chờ @${username || "Live"}...`;
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      }
+    }
 
     function applyObsModeState(enableObs) {
       isObsTransparentMode = Boolean(enableObs);

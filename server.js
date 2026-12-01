@@ -93,6 +93,7 @@ const server = http.createServer((req, res) => {
         const ev = JSON.parse(body);
         if (ev && ev.username) {
           const v = getOrCreateViewer(ev.username);
+          if (ev.avatar) v.avatar = ev.avatar;
           v.isOnline = true;
           if (ev.type === 'chat') {
             v.commentsCount += 1;
@@ -193,11 +194,12 @@ wss.on('connection', ws => {
   });
 });
 
-function getOrCreateViewer(username) {
+function getOrCreateViewer(username, avatar = '') {
   const clean = (username || 'Viewer_TikTok').trim();
   if (!viewerDb.has(clean)) {
     viewerDb.set(clean, {
       username: clean,
+      avatar: avatar || '',
       totalPoints: 0,
       totalMinutesWatched: 0,
       qualifiedForLeaderboard: false,
@@ -207,6 +209,8 @@ function getOrCreateViewer(username) {
       giftsCount: 0,
       commentsCount: 0
     });
+  } else if (avatar) {
+    viewerDb.get(clean).avatar = avatar;
   }
   return viewerDb.get(clean);
 }
@@ -265,33 +269,36 @@ function connectToRoom(force = false) {
 
     tiktokLive.on('member', data => {
       const name = data.nickname || data.uniqueId;
-      const v = getOrCreateViewer(name);
+      const avatar = data.profilePictureUrl || '';
+      const v = getOrCreateViewer(name, avatar);
       v.isOnline = true;
       scheduleSaveToFirebase();
-      broadcastToOverlays({ type: 'join', username: name });
+      broadcastToOverlays({ type: 'join', username: name, avatar });
     });
 
     tiktokLive.on('chat', data => {
       const name = data.nickname || data.uniqueId;
-      const v = getOrCreateViewer(name);
+      const avatar = data.profilePictureUrl || '';
+      const v = getOrCreateViewer(name, avatar);
       v.isOnline = true;
       v.commentsCount += 1;
       v.commentedInCurrentCycle = true;
       scheduleSaveToFirebase();
-      broadcastToOverlays({ type: 'chat', username: name, text: data.comment });
+      broadcastToOverlays({ type: 'chat', username: name, text: data.comment, avatar });
     });
 
     tiktokLive.on('gift', data => {
       if (data.giftType === 1 && !data.repeatEnd) return;
       const name = data.nickname || data.uniqueId;
+      const avatar = data.profilePictureUrl || '';
       const coins = (data.diamondCount || 1) * (data.repeatCount || 1);
-      const v = getOrCreateViewer(name);
+      const v = getOrCreateViewer(name, avatar);
       v.isOnline = true;
       v.qualifiedForLeaderboard = true; // Tặng quà -> lên thẳng BXH & triệu hồi Pet ngay!
       v.giftsCount += 1;
       v.totalPoints += coins * 10;
       scheduleSaveToFirebase();
-      broadcastToOverlays({ type: 'gift', username: name, giftName: data.giftName || 'Quà tặng', coins });
+      broadcastToOverlays({ type: 'gift', username: name, giftName: data.giftName || 'Quà tặng', coins, avatar });
     });
 
     tiktokLive.on('streamEnd', () => {
