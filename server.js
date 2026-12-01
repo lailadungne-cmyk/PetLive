@@ -263,7 +263,7 @@ function connectToRoom(force = false) {
       processInitialData: false,
       enableExtendedGiftInfo: true,
       requestPollingIntervalMs: 2000,
-      fetchRoomInfoOnConnect: true
+      fetchRoomInfoOnConnect: false
     };
     if (EULER_SIGN_API_KEY) {
       connOptions.signApiKey = EULER_SIGN_API_KEY;
@@ -338,8 +338,12 @@ function connectToRoom(force = false) {
       broadcastToOverlays({ type: 'tiktok_status', connected: true, username: TIKTOK_USERNAME });
     }).catch(err => {
       isTikTokConnected = false;
-      lastTikTokError = err.message || String(err);
-      console.log(`⏳ Chưa thấy @${TIKTOK_USERNAME} bật Live (${lastTikTokError}). Thử lại sau 8s...`);
+      const rawErr = err.message || String(err);
+      const isOfflineMsg = rawErr.includes('Empty Payload') || rawErr.includes('LIVE has ended') || rawErr.includes('not live') || rawErr.includes('room_id');
+      lastTikTokError = isOfflineMsg
+        ? `Kênh @${TIKTOK_USERNAME} hiện chưa bật Phát LIVE (tự động bắt sóng ngay khi bạn lên live)`
+        : rawErr;
+      console.log(`⏳ ${lastTikTokError}. Thử lại sau 8s...`);
       broadcastToOverlays({ type: 'tiktok_status', connected: false, username: TIKTOK_USERNAME, error: lastTikTokError });
       reconnectTimer = setTimeout(() => connectToRoom(true), 8000);
     });
