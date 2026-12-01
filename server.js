@@ -250,6 +250,7 @@ function connectToRoom(force = false) {
     reconnectTimer = null;
   }
 
+  try {
     const connOptions = {
       processInitialData: false,
       enableExtendedGiftInfo: true,
