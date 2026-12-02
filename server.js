@@ -14,7 +14,7 @@ const EULER_SIGN_API_KEY = (process.env.EULER_SIGN_API_KEY || process.env.SIGN_A
 if (EULER_SIGN_API_KEY && SignConfig) {
   SignConfig.apiKey = EULER_SIGN_API_KEY;
 }
-// Dán link Firebase Realtime Database của bạn vào đây (không có dấu / ở cuối), ví dụ:
+// Dán link Firebase Realtime Database của bạn vào đây (không có dấu / ở cuối)
 // 'https://tiktok-pet-live-default-rtdb.asia-southeast1.firebasedatabase.app'
 const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || '').replace(/\/$/, '');
 
@@ -95,9 +95,14 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const ev = JSON.parse(body);
-        if (ev && ev.username) {
-          const v = getOrCreateViewer(ev.username);
-          if (ev.avatar) v.avatar = ev.avatar;
+        if (ev && ev.type === 'tiktok_status') {
+          isTikTokConnected = Boolean(ev.connected);
+          if (isTikTokConnected) lastTikTokError = '';
+          broadcastToOverlays(ev);
+        } else if (ev && ev.username) {
+          isTikTokConnected = true;
+          lastTikTokError = '';
+          const v = getOrCreateViewer(ev.username, ev.avatar || '');
           v.isOnline = true;
           if (ev.type === 'chat') {
             v.commentsCount += 1;
@@ -118,6 +123,28 @@ const server = http.createServer((req, res) => {
         res.end('Invalid JSON');
       }
     });
+    return;
+  }
+
+  // Proxy nhẹ hỗ trợ trình duyệt quán net lấy thông tin phòng Live TikTok bằng IP dân cư
+  if (req.url.startsWith('/api/tiktok-web-room')) {
+    const u = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const targetUser = (u.searchParams.get('user') || TIKTOK_USERNAME).replace(/^@+/, '').trim();
+    fetch(`https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=${encodeURIComponent(targetUser)}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        'Referer': `https://www.tiktok.com/@${targetUser}/live`
+      }
+    })
+      .then(r => r.text())
+      .then(txt => {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(txt);
+      })
+      .catch(err => {
+        res.writeHead(502, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      });
     return;
   }
 
