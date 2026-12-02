@@ -289,27 +289,27 @@
         Toàn bộ dữ liệu trên cả máy chủ Cloud và trình duyệt sẽ được xóa sạch về <b>0 người</b>!
       </p>
       <div class="flex justify-end gap-2">
-        <button onclick="closeResetConfirmModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-xs font-semibold">Hủy</button>
-        <button onclick="confirmHardReset()" class="px-4 py-1.5 rounded-xl bg-rose-600 text-xs font-bold text-white">Xóa Sạch Về 0</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- HƯỚNG DẪN BẬT TỰ ĐỘNG BẮT SÓNG TRÊN RENDER (100% TRÊN WEB, KHÔNG TẢI FILE VỀ MÁY QUÁN NET) -->
+  <!-- HƯỚNG DẪN BẬT TỰ ĐỘNG BẮT SÓNG MIỄN PHÍ 100% QUA TIKFINITY -->
   <div id="cloudHelpModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-cyan-400/40">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-cyan-400/40">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-extrabold text-cyan-300">☁️ Live Quán Net — 0 File Trên Máy</h3>
+        <h3 class="text-base font-extrabold text-cyan-300">🚀 Bắt Sóng TikTok Live Miễn Phí 100% (TikFinity)</h3>
         <button onclick="closeCloudHelpModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
       <div class="space-y-2.5 text-xs text-slate-200 leading-relaxed">
         <p class="text-amber-300 font-bold">
-          Vì EulerStream đã khóa gói miễn phí cho IP máy chủ Render, bạn chỉ cần làm đúng 2 bước trên web:
+          EulerStream đã bắt mua gói Business trả phí. Hãy dùng TikFinity (miễn phí trọn đời) bắn thẳng sự kiện vào Web của bạn theo 3 bước:
         </p>
-        <ol class="list-decimal list-inside space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-white/10">
-          <li>Trên <b>TikTok Live Studio</b> ở máy quán net: dán link <b class="text-pink-300">https://petlive.onrender.com?obs=1</b> làm nguồn Liên kết.</li>
-          <li>Mở thêm 1 tab trình duyệt Chrome/Edge bất kỳ tại quán net, vào <b class="text-cyan-300">https://petlive.onrender.com</b> và bấm nút <b class="text-amber-300">📡 Bắt Sóng Trên Máy Này</b> (rồi thu nhỏ tab đó xuống).</li>
-          <li>Trình duyệt quán net sẽ dùng chính IP mạng quán net để lấy chat/quà TikTok và đẩy lên Cloud Server + Firebase tự động!</li>
+        <ol class="list-decimal list-inside space-y-2 bg-slate-950/75 p-3 rounded-xl border border-white/10">
+          <li>Vào <b>tikfinity.zerody.one</b>, đăng nhập bằng tài khoản TikTok <b class="text-pink-300">@ngyndun</b>.</li>
+          <li>Vào mục <b>Actions & Events</b> -> Tạo 3 Action loại <b>Webhook / HTTP Request</b> gọi tới link sau:
+            <div class="mt-1.5 space-y-1 font-mono text-[10px] bg-black/60 p-2 rounded-lg text-emerald-300 select-all">
+              <div>• Khi có Chat: https://petlive.onrender.com/api/tikfinity?type=chat&user={nickname}&text={comment}</div>
+              <div>• Khi có Quà: https://petlive.onrender.com/api/tikfinity?type=gift&user={nickname}&gift={giftName}&coins={diamondCount}</div>
+              <div>• Khi Vào Phòng: https://petlive.onrender.com/api/tikfinity?type=join&user={nickname}</div>
+            </div>
+          </li>
+          <li>Trên <b>TikTok Live Studio</b> ở bất kỳ quán net nào: chỉ cần dán <b class="text-cyan-300">https://petlive.onrender.com?obs=1</b> là dàn Pet & BXH tự chạy!</li>
         </ol>
       </div>
       <div class="mt-4 flex justify-end">
