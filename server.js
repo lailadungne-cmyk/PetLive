@@ -174,6 +174,11 @@ function broadcastToOverlays(payload) {
 
 // Khi có Overlay (TikTok Live Studio) mới mở kết nối -> gửi ngay toàn bộ dữ liệu từ Cloud xuống
 wss.on('connection', ws => {
+  // Đánh thức & ép thử kết nối phòng Live ngay lập tức mỗi khi mở web hoặc TikTok Live Studio
+  if (!isTikTokConnected) {
+    connectToRoom(true);
+  }
+
   ws.send(JSON.stringify({
     type: 'sync_all',
     viewers: Array.from(viewerDb.values()),
@@ -263,7 +268,7 @@ function connectToRoom(force = false) {
       processInitialData: false,
       enableExtendedGiftInfo: true,
       requestPollingIntervalMs: 2000,
-      fetchRoomInfoOnConnect: false
+      fetchRoomInfoOnConnect: true
     };
     if (EULER_SIGN_API_KEY) {
       connOptions.signApiKey = EULER_SIGN_API_KEY;
@@ -339,13 +344,10 @@ function connectToRoom(force = false) {
     }).catch(err => {
       isTikTokConnected = false;
       const rawErr = err.message || String(err);
-      const isOfflineMsg = rawErr.includes('Empty Payload') || rawErr.includes('LIVE has ended') || rawErr.includes('not live') || rawErr.includes('room_id');
-      lastTikTokError = isOfflineMsg
-        ? `Kênh @${TIKTOK_USERNAME} hiện chưa bật Phát LIVE (tự động bắt sóng ngay khi bạn lên live)`
-        : rawErr;
-      console.log(`⏳ ${lastTikTokError}. Thử lại sau 8s...`);
+      lastTikTokError = `Chưa bắt được @${TIKTOK_USERNAME}: ${rawErr}`;
+      console.log(`⏳ ${lastTikTokError}. Thử lại sau 6s...`);
       broadcastToOverlays({ type: 'tiktok_status', connected: false, username: TIKTOK_USERNAME, error: lastTikTokError });
-      reconnectTimer = setTimeout(() => connectToRoom(true), 8000);
+      reconnectTimer = setTimeout(() => connectToRoom(true), 6000);
     });
   } catch (err) {
     isTikTokConnected = false;
