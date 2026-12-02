@@ -189,6 +189,9 @@
         <p class="text-[10px] text-slate-400">Tự động đồng bộ giữa mọi thiết bị qua máy chủ</p>
       </div>
       <div class="flex items-center gap-1.5">
+        <button onclick="forceReconnectTikTok()" class="px-2 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition">
+          📡 Bắt Sóng
+        </button>
         <button onclick="startNewLiveSession()" class="px-2 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold transition">
           🔄 Phiên Mới
         </button>
@@ -1488,6 +1491,11 @@
       sessionElapsedSeconds = 0;
       viewerDb.forEach(v => { v.currentCycleSeconds = 0; v.commentedInCurrentCycle = false; });
       refreshRankingsAndStage({ isInitialLoad: true, syncToServer: true });
+    }
+
+    function forceReconnectTikTok() {
+      appendEventLog("📡 Đang gửi lệnh ép Server bắt sóng phòng Live TikTok...");
+      fetch("/api/reconnect", { method: "POST" }).catch(() => {});
     }
 
     function exportDatabaseJson() {
