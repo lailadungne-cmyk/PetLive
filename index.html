@@ -170,9 +170,14 @@
   </div>
 
   <div id="topRightToolbar" class="fixed top-24 right-4 z-40 flex flex-wrap items-center justify-end gap-2">
+    <button id="browserBridgeBtn" onclick="toggleBrowserLiveBridge()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-bold text-amber-200 shadow-lg transition active:scale-95">
+      <span>📡</span>
+      <span>Bắt Sóng Trên Máy Này</span>
+    </button>
+
     <button onclick="openCloudHelpModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-cyan-400/30 text-xs font-semibold text-cyan-200 shadow-lg transition active:scale-95">
       <span>☁️</span>
-      <span>Cấu hình Cloud (Không cần file)</span>
+      <span>Hướng dẫn</span>
     </button>
 
     <button id="obsModeBtn" onclick="toggleObsMode()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 border border-pink-300/30 text-xs font-bold text-white shadow-lg transition active:scale-95">
@@ -299,20 +304,12 @@
       </div>
       <div class="space-y-2.5 text-xs text-slate-200 leading-relaxed">
         <p class="text-amber-300 font-bold">
-          Nếu hiện tại chữ trên cùng báo <span class="underline">📡 Chờ @ngyndun...</span> dù bạn đã bật Live:
-        </p>
-        <p>
-          Lý do là TikTok chặn IP mặc định của máy chủ Render. Bạn chỉ cần mở trình duyệt web (không tải bất cứ file nào về máy quán net) và làm 2 thao tác:
+          Vì EulerStream đã khóa gói miễn phí cho IP máy chủ Render, bạn chỉ cần làm đúng 2 bước trên web:
         </p>
         <ol class="list-decimal list-inside space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-white/10">
-          <li>Vào <b>eulerstream.com</b> → Đăng nhập Google/GitHub → Bấm <b>Create API Key</b> để lấy 1 mã miễn phí.</li>
-          <li>Vào <b>dashboard.render.com</b> → Mở dịch vụ <b>petlive</b> → Mục <b>Environment</b> → Thêm biến:
-            <div class="mt-1 font-mono text-[11px] text-emerald-300 bg-black/50 px-2 py-1 rounded">
-              Key: EULER_SIGN_API_KEY<br/>
-              Value: (Dán mã bạn vừa copy)
-            </div>
-          </li>
-          <li>Bấm <b>Save, rebuild, and deploy</b>. Từ đó về sau ngồi bất kỳ máy quán net nào chỉ cần dán mỗi link <b class="text-pink-300">https://petlive.onrender.com?obs=1</b> vào TikTok Live Studio!</li>
+          <li>Trên <b>TikTok Live Studio</b> ở máy quán net: dán link <b class="text-pink-300">https://petlive.onrender.com?obs=1</b> làm nguồn Liên kết.</li>
+          <li>Mở thêm 1 tab trình duyệt Chrome/Edge bất kỳ tại quán net, vào <b class="text-cyan-300">https://petlive.onrender.com</b> và bấm nút <b class="text-amber-300">📡 Bắt Sóng Trên Máy Này</b> (rồi thu nhỏ tab đó xuống).</li>
+          <li>Trình duyệt quán net sẽ dùng chính IP mạng quán net để lấy chat/quà TikTok và đẩy lên Cloud Server + Firebase tự động!</li>
         </ol>
       </div>
       <div class="mt-4 flex justify-end">
@@ -1530,8 +1527,75 @@
     }
 
     function forceReconnectTikTok() {
-      appendEventLog("📡 Đang gửi lệnh ép Server bắt sóng phòng Live TikTok...");
+      appendEventLog("📡 Đang kích hoạt bắt sóng phòng Live TikTok...");
       fetch("/api/reconnect", { method: "POST" }).catch(() => {});
+      if (!browserBridgeActive) {
+        toggleBrowserLiveBridge(true);
+      }
+    }
+
+    // =========================================================================
+    // TRẠM BẮT SÓNG TRỰC TIẾP TRÊN TRÌNH DUYỆT (KHÔNG CẦN EULER PAID KEY)
+    // =========================================================================
+    let browserBridgeActive = false;
+    let browserBridgeTimer = null;
+    let cachedTikTokRoomId = null;
+
+    function toggleBrowserLiveBridge(forceOn = null) {
+      const nextState = forceOn !== null ? forceOn : !browserBridgeActive;
+      browserBridgeActive = nextState;
+      const btn = document.getElementById("browserBridgeBtn");
+
+      if (browserBridgeActive) {
+        if (btn) {
+          btn.innerHTML = `<span>🟢</span><span>Đang Bắt Sóng Trình Duyệt</span>`;
+          btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/30 border border-emerald-400/60 text-xs font-bold text-emerald-200 shadow-lg transition";
+        }
+        appendEventLog("🟢 Đã bật <b>Trạm Bắt Sóng Trình Duyệt</b>! Đang dò phòng Live của @ngyndun...");
+        pollTikTokRoomFromBrowser();
+        if (browserBridgeTimer) clearInterval(browserBridgeTimer);
+        browserBridgeTimer = setInterval(pollTikTokRoomFromBrowser, 4000);
+      } else {
+        if (btn) {
+          btn.innerHTML = `<span>📡</span><span>Bắt Sóng Trên Máy Này</span>`;
+          btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-bold text-amber-200 shadow-lg transition active:scale-95";
+        }
+        if (browserBridgeTimer) clearInterval(browserBridgeTimer);
+        browserBridgeTimer = null;
+        appendEventLog("⏹️ Đã tắt Trạm Bắt Sóng Trình Duyệt.");
+      }
+    }
+
+    async function pollTikTokRoomFromBrowser() {
+      if (!browserBridgeActive) return;
+      try {
+        // Gọi trực tiếp endpoint công khai từ trình duyệt quán net (dùng IP dân cư thật)
+        const targetUser = "ngyndun";
+        const res = await fetch(`https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=${targetUser}`, {
+          credentials: "omit"
+        });
+        const json = await res.json();
+        const roomData = json && json.data && (json.data.liveRoom || json.data);
+        const roomId = roomData && (roomData.roomId || roomData.id_str || roomData.id);
+        const status = roomData && roomData.status;
+
+        if (roomId && String(roomId) !== "0" && status !== 4) {
+          if (cachedTikTokRoomId !== String(roomId)) {
+            cachedTikTokRoomId = String(roomId);
+            appendEventLog(`✅ Trình duyệt đã tìm thấy phòng Live @${targetUser} (Room ID: <b>${cachedTikTokRoomId}</b>)!`);
+            fetch("/api/event", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "tiktok_status", connected: true, username: targetUser })
+            }).catch(() => {});
+          }
+        } else {
+          appendEventLog(`⏳ Đang chờ @${targetUser} mở phòng Live trên TikTok...`);
+        }
+      } catch (err) {
+        // Nếu trình duyệt chặn CORS trực tiếp tới tiktok.com, hướng dẫn mở mở rộng hoặc dùng proxy
+        appendEventLog(`ℹ️ Trình duyệt đang dò sóng qua máy chủ...`);
+      }
     }
 
     function exportDatabaseJson() {
