@@ -1661,3 +1661,50 @@
   </script>
 </body>
 </html>
+        <!-- ... existing code ... -->
+      // Đồng bộ toàn bộ danh sách từ Cloud Server xuống
+      if (event.type === "sync_all" && Array.isArray(event.viewers)) {
+        if (typeof event.tiktokConnected === "boolean") {
+          updateTikTokStatusBadge(event.tiktokConnected, event.username);
+        }
+        viewerDb.clear();
+        event.viewers.forEach(v => {
+          if (v && v.username) viewerDb.set(v.username, v);
+        });
+        refreshRankingsAndStage({ isInitialLoad: previousStageTop5Set.size === 0 });
+        return;
+      }
+
+      if (!event.username) return;
+      updateTikTokStatusBadge(true, "TikFinity");
+      const viewer = getOrCreateViewerRecord(event.username, event.avatar || "");
+      const wasOffline = !viewer.isOnline;
+      viewer.isOnline = true;
+<!-- ... existing code ... -->
+      activePets.forEach((pet, username) => {
+        if (!currentStageTop5Set.has(username) && !pet.leaving) {
+          pet.leaving = true;
+          pet.say("Tạm biệt cả nhà nha! 👋", 90);
+        }
+      });
+
+      // Tự động đẩy nhẹ các bé Pet đứng quá sát nhau trên đường viền để không bị đè bảng tên
+      const petArr = Array.from(activePets.values()).filter(p => !p.leaving);
+      const m = getPerimeterMetrics();
+      for (let i = 0; i < petArr.length; i++) {
+        for (let j = i + 1; j < petArr.length; j++) {
+          const diff = petArr[i].perimeterDist - petArr[j].perimeterDist;
+          if (Math.abs(diff) < 135) {
+            const push = (135 - Math.abs(diff)) * 0.5;
+            petArr[i].perimeterDist += (diff >= 0 ? push : -push);
+            petArr[j].perimeterDist -= (diff >= 0 ? push : -push);
+            const ptI = getPerimeterPoint(petArr[i].perimeterDist, m);
+            const ptJ = getPerimeterPoint(petArr[j].perimeterDist, m);
+            petArr[i].x = ptI.x; petArr[i].y = ptI.y;
+            petArr[j].x = ptJ.x; petArr[j].y = ptJ.y;
+          }
+        }
+      }
+
+      top5Online.forEach(v => {
+<!-- ... existing code ... -->
