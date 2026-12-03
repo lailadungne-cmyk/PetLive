@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@LIVEPET - Sân Chơi Nuôi Pet TikTok Live</title>
+  <title>@LIVEPET v1.1 - Bảng Xếp Hạng Fan Cứng</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     html, body {
@@ -12,12 +12,11 @@
       user-select: none;
     }
 
-    /* Chế độ xem trước trên trình duyệt thường (khi chưa bật ?obs=1) */
     body.preview-bg {
       background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
     }
 
-    /* ================= 1. BẢNG XẾP HẠNG TOP 5 TRÊN CÙNG ================= */
+    /* ================= 1. BẢNG XẾP HẠNG FAN CỨNG ================= */
     #top-bar-wrapper {
       position: fixed;
       top: 10px;
@@ -26,15 +25,15 @@
       transform-origin: top center;
       z-index: 50;
       width: 96%;
-      max-width: 1280px;
+      max-width: 1320px;
       transition: transform 0.2s ease;
     }
 
     .bxh-header-strip {
-      background: linear-gradient(90deg, rgba(14, 116, 144, 0.92), rgba(2, 132, 199, 0.92), rgba(14, 116, 144, 0.92));
-      border: 2px solid rgba(125, 211, 252, 0.6);
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.94), rgba(2, 132, 199, 0.94), rgba(14, 116, 144, 0.94));
+      border: 2px solid rgba(125, 211, 252, 0.65);
       border-radius: 16px;
-      padding: 8px 14px 36px 14px;
+      padding: 8px 18px 36px 18px;
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
       display: flex;
       justify-content: space-between;
@@ -44,13 +43,27 @@
 
     .bxh-title {
       font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.5px;
+      font-size: 15px;
+      letter-spacing: 0.4px;
       display: flex;
       align-items: center;
       gap: 8px;
       text-shadow: 0 2px 4px rgba(0,0,0,0.4);
     }
+
+    .bxh-stats-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+    }
+    .bxh-stats-box span strong { color: #fde047; }
 
     .bxh-grid {
       display: grid;
@@ -60,7 +73,6 @@
       padding: 0 12px;
     }
 
-    /* Thẻ ghế Top 1-5 theo đúng sơ đồ */
     .rank-card {
       background: linear-gradient(145deg, #1e293b, #0f172a);
       border: 2px solid #334155;
@@ -72,7 +84,7 @@
       gap: 8px;
       box-shadow: 0 6px 16px rgba(0,0,0,0.4);
       position: relative;
-      min-height: 88px;
+      min-height: 90px;
       transition: all 0.3s ease;
     }
 
@@ -112,10 +124,9 @@
       gap: 6px;
     }
 
-    /* Ngôi sao 8 cánh màu tím hiển thị Level (Hình 2) */
     .star-8-badge {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       flex-shrink: 0;
       position: relative;
       display: flex;
@@ -127,13 +138,13 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 2px 4px rgba(217, 70, 239, 0.5));
+      filter: drop-shadow(0 2px 4px rgba(217, 70, 239, 0.55));
     }
     .star-8-badge span {
       position: relative;
       z-index: 2;
       color: #fff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
     }
 
@@ -156,7 +167,6 @@
     .stat-line strong { color: #38bdf8; font-weight: 700; }
     .stat-line.points strong { color: #fbbf24; }
 
-    /* Khung tròn hiển thị Avatar bên phải */
     .avatar-circle {
       width: 54px;
       height: 54px;
@@ -175,36 +185,120 @@
     .rank-1 .avatar-circle { border-color: #fbbf24; }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* ================= 2. BANNER CHÚC MỪNG / THĂNG TOP ================= */
-    #banner-container {
+    /* ================= 2. POSTER BANNER LỚN GIỮA MÀN HÌNH ================= */
+    #poster-overlay {
       position: fixed;
-      top: 135px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
+      inset: 0;
+      z-index: 80;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .mega-poster {
+      position: relative;
+      width: min(680px, 90vw);
+      background: radial-gradient(circle at top, #4c1d95 0%, #1e1b4b 55%, #0f172a 100%);
+      border: 4px solid #fde047;
+      border-radius: 28px;
+      padding: 26px 32px;
+      box-shadow:
+        0 0 0 6px rgba(236, 72, 153, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.8),
+        0 0 50px rgba(250, 204, 21, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: #fff;
+      overflow: hidden;
+      animation: posterEnter 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .mega-poster::before {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(253, 224, 71, 0.15) 15%, transparent 30%, rgba(236, 72, 153, 0.15) 50%, transparent 70%);
+      animation: spinRays 8s linear infinite;
       pointer-events: none;
     }
 
-    .promo-banner {
-      background: linear-gradient(90deg, #7e22ce, #db2777, #f59e0b);
-      color: #fff;
-      padding: 10px 26px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 15px;
-      border: 2px solid #fde047;
-      box-shadow: 0 8px 25px rgba(219, 39, 119, 0.55);
-      animation: popBanner 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      white-space: nowrap;
+    .poster-avatar-wrap {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .poster-avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 4px solid #fde047;
+      background: #0284c7;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 900;
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.65);
+    }
+    .poster-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .poster-crown {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
     }
 
-    @keyframes popBanner {
-      0% { transform: scale(0.5) translateY(-20px); opacity: 0; }
+    .poster-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .poster-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: linear-gradient(90deg, #f59e0b, #ec4899);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.5);
+    }
+
+    .poster-headline {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #fde047;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .poster-sub {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    @keyframes posterEnter {
+      0% { transform: scale(0.4) translateY(30px); opacity: 0; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes spinRays {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
 
     /* ================= 3. SÂN CHƠI PET Ở ĐÁY MÀN HÌNH ================= */
@@ -213,23 +307,17 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 145px;
+      height: 150px;
       z-index: 30;
       transition: background 0.4s ease;
     }
 
-    /* Địa hình 1: Thảm cỏ xanh */
     #pet-arena.theme-grass {
       background: linear-gradient(180deg, #86efac 0%, #4ade80 18%, #22c55e 100%);
       border-top: 4px solid #bbf7d0;
     }
-    /* Địa hình 2: Sân bóng đá */
     #pet-arena.theme-pitch {
-      background: repeating-linear-gradient(
-        90deg,
-        #16a34a 0px, #16a34a 80px,
-        #15803d 80px, #15803d 160px
-      );
+      background: repeating-linear-gradient(90deg, #16a34a 0px, #16a34a 80px, #15803d 80px, #15803d 160px);
       border-top: 4px solid #ffffff;
     }
     #pet-arena.theme-pitch::after {
@@ -241,7 +329,6 @@
       border: 3px solid rgba(255,255,255,0.65);
       border-radius: 50%;
     }
-    /* Địa hình 3: Đường phố */
     #pet-arena.theme-street {
       background: linear-gradient(180deg, #94a3b8 0%, #64748b 22%, #334155 24%, #1e293b 100%);
       border-top: 4px solid #cbd5e1;
@@ -254,7 +341,6 @@
       background: repeating-linear-gradient(90deg, #facc15 0px, #facc15 45px, transparent 45px, transparent 90px);
     }
 
-    /* Nhân vật Pet trên sân */
     .pet-entity {
       position: absolute;
       bottom: 18px;
@@ -267,17 +353,29 @@
     }
     .pet-entity.is-top5 { z-index: 42; }
 
+    /* Bảng tên + Level bên cạnh tên */
     .pet-name-tag {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.9);
       color: #fde047;
       border: 1.5px solid #fbbf24;
       font-size: 12px;
       font-weight: 800;
-      padding: 2px 10px;
+      padding: 2px 9px;
       border-radius: 99px;
       margin-bottom: 4px;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pet-lv-pill {
+      background: #d946ef;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 99px;
     }
 
     .pet-bubble {
@@ -290,9 +388,9 @@
       margin-bottom: 6px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.28);
       border: 2px solid #38bdf8;
-      max-width: 190px;
+      max-width: 195px;
       text-align: center;
-      animation: popBanner 0.25s ease;
+      animation: posterEnter 0.25s ease;
       position: relative;
     }
     .pet-bubble::after {
@@ -310,34 +408,52 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: petWaddle 0.55s infinite alternate ease-in-out;
+      animation: petWaddle 0.52s infinite alternate ease-in-out;
     }
 
-    /* Hào quang cấp cao */
+    /* Bóng đổ dưới chân cho Pet nổi khối */
+    .pet-shadow {
+      position: absolute;
+      bottom: -4px;
+      width: 68%;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
     .aura-ring {
       position: absolute;
-      inset: -10px;
+      inset: -12px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.55) 0%, rgba(217, 70, 239, 0.25) 55%, transparent 75%);
-      animation: pulseAura 1.5s infinite alternate;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.6) 0%, rgba(217, 70, 239, 0.28) 55%, transparent 75%);
+      animation: pulseAura 1.4s infinite alternate;
       pointer-events: none;
     }
 
     @keyframes petWaddle {
-      0% { transform: translateY(0px) rotate(-3deg); }
-      100% { transform: translateY(-6px) rotate(3deg); }
+      0% { transform: translateY(0px) rotate(-3.5deg) scaleY(1); }
+      100% { transform: translateY(-7px) rotate(3.5deg) scaleY(1.03); }
     }
     @keyframes pulseAura {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      100% { transform: scale(1.15); opacity: 1; }
+      0% { transform: scale(0.92); opacity: 0.72; }
+      100% { transform: scale(1.16); opacity: 1; }
+    }
+    @keyframes tailWag {
+      0% { transform: rotate(-12deg); }
+      100% { transform: rotate(16deg); }
+    }
+    .pet-tail {
+      transform-origin: 76px 82px;
+      animation: tailWag 0.35s infinite alternate ease-in-out;
     }
 
-    /* ================= 4. BẢNG ĐIỀU KHIỂN TÙY CHỈNH (ẨN KHI LÊN OBS) ================= */
+    /* ================= 4. BẢNG ĐIỀU KHIỂN ================= */
     #control-drawer {
       position: fixed;
       right: 16px;
       top: 155px;
-      width: 310px;
+      width: 315px;
       background: rgba(15, 23, 42, 0.94);
       border: 1.5px solid #334155;
       border-radius: 16px;
@@ -363,7 +479,7 @@
     .ctrl-group label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
 
     .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    button, select, input[type="text"] {
+    button, input[type="text"] {
       background: #1e293b;
       color: #fff;
       border: 1px solid #475569;
@@ -380,17 +496,20 @@
 </head>
 <body>
 
-  <!-- 1. BẢNG XẾP HẠNG TOP 5 -->
+  <!-- 1. BẢNG XẾP HẠNG FAN CỨNG -->
   <div id="top-bar-wrapper">
     <div class="bxh-header-strip">
-      <div class="bxh-title">🐾 @LIVEPET — BẢNG XẾP HẠNG ĐÓNG GÓP TOP 5</div>
-      <div style="font-size:12px; opacity:0.9;" id="online-counter">Đang hoạt động: 0</div>
+      <div class="bxh-title">🐾 @LIVEPET — Bảng xếp hạng Fan cứng</div>
+      <div class="bxh-stats-box">
+        <span>Số lượng thành viên: <strong id="eligible-counter">0</strong></span>
+        <span>Đang còn thở: <strong id="online-counter">0</strong></span>
+      </div>
     </div>
     <div class="bxh-grid" id="bxh-grid"></div>
   </div>
 
-  <!-- 2. BANNER CHÚC MỪNG -->
-  <div id="banner-container"></div>
+  <!-- 2. POSTER BANNER CHÚC MỪNG LỚN GIỮA MÀN HÌNH -->
+  <div id="poster-overlay"></div>
 
   <!-- 3. SÂN CHƠI PET Ở ĐÁY -->
   <div id="pet-arena" class="theme-grass"></div>
@@ -398,7 +517,7 @@
   <!-- 4. BẢNG ĐIỀU KHIỂN & TEST NHANH -->
   <div id="control-drawer">
     <div class="ctrl-title">
-      <span>⚙️ Cài Đặt @LIVEPET</span>
+      <span>⚙️ Cài Đặt @LIVEPET v1.1</span>
       <button onclick="enableObsMode()">Ẩn bảng (OBS)</button>
     </div>
 
@@ -420,7 +539,7 @@
       <label>Quản lý phiên Live (Không mất điểm cũ):</label>
       <div class="btn-row">
         <button class="primary" onclick="startNewSession()">🔄 Phiên Live Mới</button>
-        <button onclick="testAddMinute()">⏱️ +1 Phút (+5đ)</button>
+        <button onclick="testAddMinute()">⏱️ +1 Phút (+5P)</button>
       </div>
     </div>
 
@@ -440,14 +559,12 @@
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const isObs = params.get('obs') === '1';
-    if (isObs) {
+    if (params.get('obs') === '1') {
       document.body.classList.add('obs-mode');
     } else {
       document.body.classList.add('preview-bg');
     }
 
-    // Khôi phục cài đặt kích thước BXH & địa hình sân từ localStorage
     const savedScale = localStorage.getItem('livepet_bxh_scale') || '100';
     setBxhScale(savedScale);
     const savedTheme = localStorage.getItem('livepet_arena_theme') || 'theme-grass';
@@ -461,8 +578,7 @@
     }
 
     function setArenaTheme(theme) {
-      const arena = document.getElementById('pet-arena');
-      arena.className = theme;
+      document.getElementById('pet-arena').className = theme;
       localStorage.setItem('livepet_arena_theme', theme);
     }
 
@@ -471,7 +587,6 @@
       document.body.classList.add('obs-mode');
     }
 
-    // Ngôi sao 8 cánh màu tím (Hình 2)
     function star8Svg(level) {
       return `
         <div class="star-8-badge" title="Level ${level}">
@@ -484,54 +599,71 @@
       `;
     }
 
-    // Vẽ thú cưng chibi phong cách mèo Mochi (Hình 3) với nhiều loài & phụ kiện theo cấp
+    // Vẽ thú cưng chibi phong cách Mochi sinh động với nhiều chi tiết & phụ kiện theo cấp
     function renderPetSvg(species, level, size) {
       const palettes = {
-        cat:   { body: '#b8aca4', earIn: '#fda4af', nose: '#78350f' },
-        bunny: { body: '#f8fafc', earIn: '#f9a8d4', nose: '#ec4899' },
-        bear:  { body: '#d97706', earIn: '#fde68a', nose: '#451a03' },
-        puppy: { body: '#fde68a', earIn: '#d97706', nose: '#451a03' },
-        panda: { body: '#ffffff', earIn: '#1e293b', nose: '#0f172a' },
-        fox:   { body: '#fb923c', earIn: '#fff7ed', nose: '#431407' },
-        duck:  { body: '#fef08a', earIn: '#f97316', nose: '#ea580c' },
-        frog:  { body: '#86efac', earIn: '#bbf7d0', nose: '#14532d' }
+        cat:   { body: '#c4b5ab', belly: '#f5efe6', earIn: '#fda4af' },
+        bunny: { body: '#ffffff', belly: '#ffe4e6', earIn: '#f9a8d4' },
+        bear:  { body: '#d97706', belly: '#fef3c7', earIn: '#fde68a' },
+        puppy: { body: '#fde68a', belly: '#fffbeb', earIn: '#d97706' },
+        panda: { body: '#ffffff', belly: '#f1f5f9', earIn: '#1e293b' },
+        fox:   { body: '#fb923c', belly: '#fff7ed', earIn: '#fed7aa' },
+        duck:  { body: '#fef08a', belly: '#fef9c3', earIn: '#f97316' },
+        frog:  { body: '#86efac', belly: '#dcfce7', earIn: '#bbf7d0' }
       };
       const p = palettes[species] || palettes.cat;
 
       let earsSvg = `
-        <polygon points="22,36 16,12 40,24" fill="${p.body}" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/>
-        <polygon points="78,36 84,12 60,24" fill="${p.body}" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/>
-        <polygon points="24,33 20,18 36,25" fill="${p.earIn}"/>
-        <polygon points="76,33 80,18 64,25" fill="${p.earIn}"/>
+        <polygon points="22,36 15,10 41,24" fill="${p.body}" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="78,36 85,10 59,24" fill="${p.body}" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="24,33 19,17 36,25" fill="${p.earIn}"/>
+        <polygon points="76,33 81,17 64,25" fill="${p.earIn}"/>
       `;
       if (species === 'bunny') {
         earsSvg = `
-          <ellipse cx="34" cy="18" rx="7" ry="17" fill="${p.body}" stroke="#4a2c2a" stroke-width="4"/>
-          <ellipse cx="66" cy="18" rx="7" ry="17" fill="${p.body}" stroke="#4a2c2a" stroke-width="4"/>
-          <ellipse cx="34" cy="18" rx="3.5" ry="12" fill="${p.earIn}"/>
-          <ellipse cx="66" cy="18" rx="3.5" ry="12" fill="${p.earIn}"/>
+          <ellipse cx="34" cy="17" rx="7.5" ry="18" fill="${p.body}" stroke="#4a2c2a" stroke-width="4"/>
+          <ellipse cx="66" cy="17" rx="7.5" ry="18" fill="${p.body}" stroke="#4a2c2a" stroke-width="4"/>
+          <ellipse cx="34" cy="17" rx="3.5" ry="12" fill="${p.earIn}"/>
+          <ellipse cx="66" cy="17" rx="3.5" ry="12" fill="${p.earIn}"/>
         `;
       } else if (species === 'bear' || species === 'panda') {
         earsSvg = `
-          <circle cx="24" cy="24" r="10" fill="${p.earIn}" stroke="#4a2c2a" stroke-width="4"/>
-          <circle cx="76" cy="24" r="10" fill="${p.earIn}" stroke="#4a2c2a" stroke-width="4"/>
+          <circle cx="24" cy="24" r="10.5" fill="${p.earIn}" stroke="#4a2c2a" stroke-width="4"/>
+          <circle cx="76" cy="24" r="10.5" fill="${p.earIn}" stroke="#4a2c2a" stroke-width="4"/>
         `;
       }
 
+      // Đuôi vẫy sinh động
+      const tailSvg = `<path class="pet-tail" d="M76,82 Q95,70 90,86 Q86,93 76,88" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>`;
+
+      // Cánh thiên thần cho Lv5+
+      const wingsSvg = level >= 5
+        ? `<path d="M22,55 Q-2,38 6,62 Q12,72 22,68 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+           <path d="M78,55 Q102,38 94,62 Q88,72 78,68 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>`
+        : '';
+
       // Áo choàng cho Lv3+
       const capeSvg = level >= 3
-        ? `<path d="M22,58 Q10,88 18,95 L82,95 Q90,88 78,58 Z" fill="#e11d48" stroke="#881337" stroke-width="3"/>`
+        ? `<path d="M20,58 Q8,90 17,96 L83,96 Q92,90 80,58 Z" fill="#e11d48" stroke="#881337" stroke-width="3"/>`
         : '';
 
-      // Vương miện cho Lv2+
+      // Vương miện đính đá cho Lv2+
       const crownSvg = level >= 2
-        ? `<polygon points="36,20 41,8 50,16 59,8 64,20" fill="#facc15" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>`
+        ? `<g>
+             <polygon points="35,21 40,7 50,16 60,7 65,21" fill="#facc15" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
+             <circle cx="50" cy="17" r="2.2" fill="#ec4899"/>
+           </g>`
         : '';
 
-      // Cỏ 4 lá may mắn cho Lv1+
+      // Khăn quàng cổ dễ thương cho Lv1+
+      const scarfSvg = level >= 1
+        ? `<path d="M24,63 Q50,71 76,63 L78,70 Q50,78 22,70 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>`
+        : '';
+
+      // Cỏ 4 lá may mắn
       const cloverSvg = level >= 1
-        ? `<g transform="translate(12,62)">
-             <line x1="8" y1="8" x2="14" y2="26" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+        ? `<g transform="translate(10,60)">
+             <line x1="8" y1="8" x2="14" y2="27" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
              <circle cx="5" cy="5" r="4.5" fill="#4ade80" stroke="#166534" stroke-width="1.5"/>
              <circle cx="11" cy="5" r="4.5" fill="#4ade80" stroke="#166534" stroke-width="1.5"/>
              <circle cx="5" cy="11" r="4.5" fill="#4ade80" stroke="#166534" stroke-width="1.5"/>
@@ -539,26 +671,47 @@
            </g>`
         : '';
 
+      // Râu mèo & má lúm
+      const whiskersSvg = species === 'cat' || species === 'fox'
+        ? `<line x1="14" y1="49" x2="23" y2="51" stroke="#4a2c2a" stroke-width="2.2" stroke-linecap="round"/>
+           <line x1="14" y1="55" x2="23" y2="55" stroke="#4a2c2a" stroke-width="2.2" stroke-linecap="round"/>
+           <line x1="77" y1="51" x2="86" y2="49" stroke="#4a2c2a" stroke-width="2.2" stroke-linecap="round"/>
+           <line x1="77" y1="55" x2="86" y2="55" stroke="#4a2c2a" stroke-width="2.2" stroke-linecap="round"/>`
+        : '';
+
       return `
         <div class="pet-sprite-wrap" style="width:${size}px; height:${size}px;">
           ${level >= 4 ? '<div class="aura-ring"></div>' : ''}
+          <div class="pet-shadow"></div>
           <svg viewBox="0 0 100 100" width="${size}" height="${size}" style="overflow:visible">
+            ${wingsSvg}
             ${capeSvg}
+            ${tailSvg}
             ${earsSvg}
             <!-- Thân bầu bĩnh kiểu Mochi -->
             <path d="M20,92 C18,52 24,24 50,24 C76,24 82,52 80,92 Z"
               fill="${p.body}" stroke="#4a2c2a" stroke-width="4.2" stroke-linejoin="round"/>
+            <!-- Bụng sáng màu -->
+            <ellipse cx="50" cy="78" rx="18" ry="12" fill="${p.belly}" opacity="0.85"/>
+            ${scarfSvg}
             <!-- Má hồng -->
-            <ellipse cx="31" cy="55" rx="6" ry="3.5" fill="#fb7185" opacity="0.75"/>
-            <ellipse cx="69" cy="55" rx="6" ry="3.5" fill="#fb7185" opacity="0.75"/>
-            <!-- Mắt tròn -->
-            <circle cx="37" cy="48" r="4.2" fill="#4a2c2a"/>
-            <circle cx="63" cy="48" r="4.2" fill="#4a2c2a"/>
-            <!-- Miệng cười xinh -->
+            <ellipse cx="30" cy="55" rx="6" ry="3.5" fill="#fb7185" opacity="0.8"/>
+            <ellipse cx="70" cy="55" rx="6" ry="3.5" fill="#fb7185" opacity="0.8"/>
+            ${whiskersSvg}
+            <!-- Mắt tròn có đốm sáng long lanh -->
+            <circle cx="37" cy="48" r="4.5" fill="#4a2c2a"/>
+            <circle cx="35.5" cy="46.5" r="1.5" fill="#ffffff"/>
+            <circle cx="63" cy="48" r="4.5" fill="#4a2c2a"/>
+            <circle cx="61.5" cy="46.5" r="1.5" fill="#ffffff"/>
+            <!-- Miệng cười -->
             <path d="M45,51 Q50,55 55,51" fill="none" stroke="#4a2c2a" stroke-width="3" stroke-linecap="round"/>
             <path d="M47,53 Q50,62 53,53 Z" fill="#f43f5e" stroke="#4a2c2a" stroke-width="2"/>
-            <!-- Tay nhỏ -->
-            <path d="M26,68 Q22,82 32,82 Q38,82 36,70" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Hai tay nhỏ xinh -->
+            <path d="M25,68 Q20,81 31,81 Q37,81 35,70" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M75,68 Q80,81 69,81 Q63,81 65,70" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Chân nhỏ -->
+            <ellipse cx="36" cy="93" rx="7" ry="4" fill="${p.belly}" stroke="#4a2c2a" stroke-width="3"/>
+            <ellipse cx="64" cy="93" rx="7" ry="4" fill="${p.belly}" stroke="#4a2c2a" stroke-width="3"/>
             ${cloverSvg}
             ${crownSvg}
           </svg>
@@ -566,21 +719,55 @@
       `;
     }
 
-    // Banner thông báo nổi bật
-    function showBanner(text) {
-      const container = document.getElementById('banner-container');
-      const el = document.createElement('div');
-      el.className = 'promo-banner';
-      el.textContent = text;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.4s';
-        setTimeout(() => el.remove(), 400);
-      }, 4200);
+    // Hàng đợi Poster Banner lớn giữa màn hình
+    const posterQueue = [];
+    let isShowingPoster = false;
+
+    function enqueuePoster({ tag, headline, sub, avatar, nickname }) {
+      posterQueue.push({ tag, headline, sub, avatar, nickname });
+      processPosterQueue();
     }
 
-    // Quản lý chuyển động của các Pet trên sân
+    function processPosterQueue() {
+      if (isShowingPoster || posterQueue.length === 0) return;
+      isShowingPoster = true;
+      const item = posterQueue.shift();
+      const overlay = document.getElementById('poster-overlay');
+
+      const initial = (item.nickname || '?').replace('@', '')[0]?.toUpperCase() || '?';
+      const avatarHtml = item.avatar
+        ? `<img src="${item.avatar}" onerror="this.remove()" />`
+        : initial;
+
+      overlay.innerHTML = `
+        <div class="mega-poster">
+          <div class="poster-avatar-wrap">
+            <div class="poster-crown">👑</div>
+            <div class="poster-avatar">${avatarHtml}</div>
+          </div>
+          <div class="poster-body">
+            <span class="poster-tag">${item.tag}</span>
+            <div class="poster-headline">${item.headline}</div>
+            <div class="poster-sub">${item.sub}</div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const card = overlay.querySelector('.mega-poster');
+        if (card) {
+          card.style.transition = 'all 0.45s ease';
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.85) translateY(-15px)';
+        }
+        setTimeout(() => {
+          overlay.innerHTML = '';
+          isShowingPoster = false;
+          processPosterQueue();
+        }, 450);
+      }, 4800);
+    }
+
     const petActors = new Map();
     let lastEventId = 0;
 
@@ -591,7 +778,8 @@
 
     function renderLeaderboard(users) {
       const grid = document.getElementById('bxh-grid');
-      const top5 = users.slice(0, 5);
+      const eligible = users.filter(u => (u.points || 0) >= 1);
+      const top5 = eligible.slice(0, 5);
       let html = '';
 
       for (let i = 0; i < 5; i++) {
@@ -607,7 +795,7 @@
                   <span class="user-id-text" style="color:#64748b;">Đang chờ chủ nhân...</span>
                 </div>
                 <div class="stat-line">⏱️ Hoạt động: <strong>0.0 giờ</strong></div>
-                <div class="stat-line points">💎 Đóng góp: <strong>0 điểm</strong></div>
+                <div class="stat-line points">💎 Đóng góp: <strong>0P</strong></div>
               </div>
               <div class="avatar-circle">?</div>
             </div>
@@ -627,7 +815,7 @@
                   <span class="user-id-text" title="${u.id}">${u.id}</span>
                 </div>
                 <div class="stat-line">⏱️ Hoạt động: <strong>${formatHours(u.watchMinutes)}</strong></div>
-                <div class="stat-line points">💎 Đóng góp: <strong>${Math.floor(u.points || 0).toLocaleString()}đ</strong></div>
+                <div class="stat-line points">💎 Đóng góp: <strong>${Math.floor(u.points || 0).toLocaleString()}P</strong></div>
               </div>
               <div class="avatar-circle">${avatarHtml}</div>
             </div>
@@ -639,10 +827,9 @@
 
     function syncPetsOnArena(users) {
       const arena = document.getElementById('pet-arena');
-      const top5Keys = new Set(users.slice(0, 5).map(u => u.key));
+      const eligible = users.filter(u => (u.points || 0) >= 1);
+      const top5Keys = new Set(eligible.slice(0, 5).map(u => u.key));
       const activeUsers = users.filter(u => u.online || top5Keys.has(u.key));
-
-      document.getElementById('online-counter').textContent = `Đang hoạt động: ${activeUsers.length}`;
 
       const keepKeys = new Set(activeUsers.map(u => u.key));
       for (const [key, actor] of petActors.entries()) {
@@ -654,7 +841,7 @@
 
       activeUsers.forEach(u => {
         const isTop5 = top5Keys.has(u.key);
-        const size = isTop5 ? 86 : 46; // Top 5 to hơn nhiều lần pet mặc định
+        const size = isTop5 ? 88 : 48;
         let actor = petActors.get(u.key);
 
         if (!actor) {
@@ -663,6 +850,7 @@
           arena.appendChild(el);
           actor = {
             el,
+            userId: u.id,
             x: 10 + Math.random() * 80,
             dir: Math.random() > 0.5 ? 1 : -1,
             speed: isTop5 ? (0.045 + Math.random() * 0.03) : (0.02 + Math.random() * 0.02),
@@ -673,19 +861,21 @@
           petActors.set(u.key, actor);
         }
 
+        actor.userId = u.id;
         actor.isTop5 = isTop5;
         actor.el.classList.toggle('is-top5', isTop5);
 
         const now = Date.now();
         const showBubble = actor.bubbleText && now < actor.bubbleUntil;
-        const sig = `${isTop5}|${u.level}|${u.species}|${showBubble ? actor.bubbleText : ''}`;
+        const lv = u.level || 0;
+        const sig = `${isTop5}|${lv}|${u.species}|${u.nickname}|${showBubble ? actor.bubbleText : ''}`;
 
         if (actor.lastSig !== sig) {
           actor.lastSig = sig;
           actor.el.innerHTML = `
             ${showBubble ? `<div class="pet-bubble">${actor.bubbleText}</div>` : ''}
-            ${isTop5 ? `<div class="pet-name-tag">${u.nickname}</div>` : ''}
-            ${renderPetSvg(u.species, u.level || 0, size)}
+            ${isTop5 ? `<div class="pet-name-tag"><span>${u.nickname}</span><span class="pet-lv-pill">Lv${lv}</span></div>` : ''}
+            ${renderPetSvg(u.species, lv, size)}
           `;
         }
       });
@@ -700,25 +890,30 @@
       }
     }
 
-    function handleIncomingEvents(events, users) {
-      const userMap = new Map(users.map(u => [u.id, u]));
-      for (const [k, actor] of petActors.entries()) {
-        const u = users.find(x => x.key === k);
-        if (u) actor.userId = u.id;
-      }
-
+    function handleIncomingEvents(events) {
       events.forEach(ev => {
         if (ev.type === 'join') {
-          if (ev.isTop5) {
-            showBanner(`👑 Chào mừng "${ev.user}" (Top 5) quay lại phòng Live!`);
-          }
           triggerBubble(ev.userId, 'Xin chào cả nhà! 👋');
+        } else if (ev.type === 'welcome_back') {
+          enqueuePoster({
+            tag: `🌟 FAN CỨNG TOP #${ev.rank} • LEVEL ${ev.level}`,
+            headline: `CHÀO MỪNG "${ev.user}" QUAY LẠI!`,
+            sub: `Chiến thần Top #${ev.rank} đã trở lại và tiếp tục đóng góp cho phòng Live!`,
+            avatar: ev.avatar,
+            nickname: ev.user
+          });
+          triggerBubble(ev.userId, `Mình quay lại rồi đây! ✨`, 5000);
         } else if (ev.type === 'rank_up') {
-          showBanner(`🎉 Chúc mừng "${ev.user}" đã thăng hạng lên TOP #${ev.rank} BXH!`);
+          enqueuePoster({
+            tag: `🏆 VINH DANH THĂNG HẠNG BXH`,
+            headline: `CHÚC MỪNG "${ev.user}" LÊN TOP #${ev.rank}!`,
+            sub: `Chính thức ghi danh vào Bảng Xếp Hạng Fan Cứng ở cấp độ Lv${ev.level}!`,
+            avatar: ev.avatar,
+            nickname: ev.user
+          });
           triggerBubble(ev.userId, `Lên Top #${ev.rank} rồi! 🏆`, 5500);
         } else if (ev.type === 'chat') {
           triggerBubble(ev.userId, ev.text);
-          // Nếu có người chào, các pet khác chào lại
           if (/chào|hello|hi\b|hé lô/i.test(ev.text)) {
             petActors.forEach(a => {
               if (a.userId !== ev.userId && Math.random() > 0.35) {
@@ -728,8 +923,7 @@
             });
           }
         } else if (ev.type === 'gift') {
-          triggerBubble(ev.userId, `Tặng ${ev.giftName} (+${ev.added}đ)! 🎁`, 5000);
-          // Cả sân đồng loạt chúc mừng khi có người tặng quà
+          triggerBubble(ev.userId, `Tặng ${ev.giftName} (+${ev.added}P)! 🎁`, 5000);
           const cheers = ['Woa woa đỉnh quá! 🤩', 'Cảm ơn nhiều nha! ❤️', 'Quá xịn luôn! ✨'];
           petActors.forEach(a => {
             if (a.userId !== ev.userId) {
@@ -741,7 +935,6 @@
       });
     }
 
-    // Vòng lặp di chuyển mượt mà & tách khoảng cách để không đè chữ nhau
     function animateLoop() {
       const list = Array.from(petActors.values());
       list.forEach(a => {
@@ -755,16 +948,17 @@
     }
     requestAnimationFrame(animateLoop);
 
-    // Đồng bộ dữ liệu từ server mỗi 1.5 giây
     async function pollState() {
       try {
         const res = await fetch(`/api/state?since=${lastEventId}`);
         const data = await res.json();
         if (data.users) {
+          document.getElementById('eligible-counter').textContent = data.eligibleCount ?? 0;
+          document.getElementById('online-counter').textContent = data.onlineCount ?? 0;
           renderLeaderboard(data.users);
           syncPetsOnArena(data.users);
           if (data.events && data.events.length > 0) {
-            handleIncomingEvents(data.events, data.users);
+            handleIncomingEvents(data.events);
           }
           if (data.lastEventId) lastEventId = data.lastEventId;
         }
@@ -773,7 +967,6 @@
     setInterval(pollState, 1500);
     pollState();
 
-    // Các hàm nút test trên bảng điều khiển
     async function simAction(type, text = '', count = 1) {
       const user = document.getElementById('sim-user').value.trim() || 'fan_cung';
       const qs = new URLSearchParams({
