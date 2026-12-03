@@ -10,22 +10,19 @@ const PORT = process.env.PORT || 3000;
 const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || '').replace(/\/$/, '');
 const HOST_USERNAME = (process.env.TIKTOK_USERNAME || 'ngyndun').toLowerCase().replace('@', '');
 
-// Danh sách loài thú cưng chibi phong cách Mochi
 const PET_SPECIES = ['cat', 'bunny', 'bear', 'puppy', 'panda', 'fox', 'duck', 'frog'];
 
-// Kho lưu trữ dữ liệu user trong RAM (đồng bộ 2 chiều với Firebase)
 let usersDB = {};
 let onlineUsers = new Set();
+let welcomedBackThisSession = new Set();
 let recentEvents = [];
 let eventCounter = 0;
 
+// Cơ chế tăng cấp vô hạn: Lv1=100, Lv2=200, Lv3=400, Lv4=800, Lv5=1600...
 function calcLevel(points) {
-  if (points >= 1600) return 5;
-  if (points >= 800) return 4;
-  if (points >= 400) return 3;
-  if (points >= 200) return 2;
-  if (points >= 100) return 1;
-  return 0;
+  const p = Number(points || 0);
+  if (p < 100) return 0;
+  return Math.floor(Math.log2(p / 100)) + 1;
 }
 
 function getSpeciesForUser(id) {
@@ -42,7 +39,6 @@ function pushEvent(evt) {
   if (recentEvents.length > 60) recentEvents.shift();
 }
 
-// Tải dữ liệu vĩnh viễn từ Firebase khi khởi động server
 async function loadFromFirebase() {
   if (!FIREBASE_DB_URL) return;
   try {
@@ -57,7 +53,6 @@ async function loadFromFirebase() {
   }
 }
 
-// Lưu dữ liệu user lên Firebase (không làm mất điểm giữa các phiên live)
 let saveTimeout = null;
 function scheduleSaveFirebase() {
   if (!FIREBASE_DB_URL) return;
@@ -77,7 +72,7 @@ function scheduleSaveFirebase() {
 
 function getTop5Ids() {
   return Object.values(usersDB)
-    .filter(u => (u.points || 0) > 0)
+    .filter(u => (u.points || 0) >= 1)
     .sort((a, b) => (b.points || 0) - (a.points || 0))
     .slice(0, 5)
     .map(u => u.id);
@@ -106,6 +101,45 @@ function ensureUser(rawId, nickname, avatar) {
   return usersDB[key];
 }
 
+// Kiểm tra nếu user nằm trong Top 5 quay lại phiên live và có hành động cộng điểm
+function checkTop5WelcomeBackOnPointGain(user, pointsAdded) {
+  if (pointsAdded <= 0) return;
+  const top5 = getTop5Ids();
+  const rankIdx = top5.indexOf(user.id);
+  if (rankIdx !== -1 && !welcomedBackThisSession.has(user.key)) {
+    welcomedBackThisSession.add(user.key);
+    pushEvent({
+      type: 'welcome_back',
+      user: user.nickname,
+      userId: user.id,
+      avatar: user.avatar || '',
+      level: calcLevel(user.points || 0),
+      rank: rankIdx + 1
+    });
+  }
+}
+
+function checkRankPromotion(oldTop5) {
+  const newTop5 = getTop5Ids();
+  newTop5.forEach((id, idx) => {
+    const oldIdx = oldTop5.indexOf(id);
+    if (oldIdx === -1 || idx < oldIdx) {
+      const user = Object.values(usersDB).find(u => u.id === id);
+      if (user) {
+        welcomedBackThisSession.add(user.key);
+        pushEvent({
+          type: 'rank_up',
+          user: user.nickname,
+          userId: user.id,
+          avatar: user.avatar || '',
+          level: calcLevel(user.points || 0),
+          rank: idx + 1
+        });
+      }
+    }
+  });
+}
+
 // Cộng 5 điểm mỗi phút cho người đang xem trong phiên live
 setInterval(() => {
   if (onlineUsers.size === 0) return;
@@ -117,6 +151,7 @@ setInterval(() => {
     if (u) {
       u.watchMinutes = (u.watchMinutes || 0) + 1;
       u.points = Math.round(((u.points || 0) + 5) * 10) / 10;
+      checkTop5WelcomeBackOnPointGain(u, 5);
       changed = true;
     }
   });
@@ -127,25 +162,6 @@ setInterval(() => {
   }
 }, 60 * 1000);
 
-function checkRankPromotion(oldTop5) {
-  const newTop5 = getTop5Ids();
-  newTop5.forEach((id, idx) => {
-    const oldIdx = oldTop5.indexOf(id);
-    if (oldIdx === -1 || idx < oldIdx) {
-      const user = Object.values(usersDB).find(u => u.id === id);
-      if (user) {
-        pushEvent({
-          type: 'rank_up',
-          user: user.nickname,
-          userId: user.id,
-          rank: idx + 1
-        });
-      }
-    }
-  });
-}
-
-// Endpoint nhận Webhook từ TikFinity (hỗ trợ cả GET và POST)
 app.all('/api/tikfinity', (req, res) => {
   const q = { ...req.query, ...req.body };
   const type = String(q.type || '').toLowerCase();
@@ -157,7 +173,6 @@ app.all('/api/tikfinity', (req, res) => {
     return res.json({ ok: true, ignored: true });
   }
 
-  // Bỏ qua chủ phòng để nhường BXH cho khán giả
   if (rawUser.toLowerCase().replace('@', '') === HOST_USERNAME) {
     return res.json({ ok: true, hostIgnored: true });
   }
@@ -167,12 +182,10 @@ app.all('/api/tikfinity', (req, res) => {
   onlineUsers.add(user.key);
 
   if (type === 'join') {
-    const isTop5 = oldTop5.includes(user.id);
     pushEvent({
       type: 'join',
       user: user.nickname,
-      userId: user.id,
-      isTop5
+      userId: user.id
     });
   } else if (type === 'chat') {
     const text = String(q.text || q.comment || '').trim();
@@ -183,14 +196,16 @@ app.all('/api/tikfinity', (req, res) => {
       text
     });
   } else if (type === 'like') {
-    // 50 tim = 10 điểm => 1 tim = 0.2 điểm
     const count = Math.max(1, Number(q.count || q.likeCount || 1));
     user.likeBuffer = (user.likeBuffer || 0) + count;
+    let added = 0;
     if (user.likeBuffer >= 50) {
       const blocks = Math.floor(user.likeBuffer / 50);
       user.likeBuffer = user.likeBuffer % 50;
-      user.points = (user.points || 0) + blocks * 10;
+      added = blocks * 10;
+      user.points = (user.points || 0) + added;
     }
+    checkTop5WelcomeBackOnPointGain(user, added);
     pushEvent({
       type: 'like',
       user: user.nickname,
@@ -198,11 +213,11 @@ app.all('/api/tikfinity', (req, res) => {
       count
     });
   } else if (type === 'gift') {
-    // Gift = giá trị gift (xu) x 10
     const coins = Math.max(1, Number(q.coins || q.diamondCount || 1));
     const giftName = String(q.gift || q.giftName || 'Quà tặng');
     const added = coins * 10;
     user.points = (user.points || 0) + added;
+    checkTop5WelcomeBackOnPointGain(user, added);
     pushEvent({
       type: 'gift',
       user: user.nickname,
@@ -218,7 +233,6 @@ app.all('/api/tikfinity', (req, res) => {
   res.json({ ok: true, user });
 });
 
-// API trả trạng thái cho giao diện @LIVEPET
 app.get('/api/state', (req, res) => {
   const since = Number(req.query.since || 0);
   const allUsers = Object.values(usersDB).map(u => ({
@@ -228,28 +242,33 @@ app.get('/api/state', (req, res) => {
   }));
 
   allUsers.sort((a, b) => (b.points || 0) - (a.points || 0));
+  const eligibleCount = allUsers.filter(u => (u.points || 0) >= 1).length;
 
   res.json({
     users: allUsers,
+    eligibleCount,
+    onlineCount: onlineUsers.size,
     events: recentEvents.filter(e => e.id > since),
     lastEventId: eventCounter
   });
 });
 
-// Reset danh sách online khi bắt đầu phiên live mới (GIỮ NGUYÊN ĐIỂM TÍCH LŨY)
+// Phiên Live mới: reset trạng thái online & đánh dấu chào mừng lại cho phiên mới, giữ nguyên điểm
 app.post('/api/new-session', (req, res) => {
   onlineUsers.clear();
+  welcomedBackThisSession.clear();
   recentEvents = [];
   res.json({ ok: true });
 });
 
-// Tua nhanh 1 phút test (cộng 5 điểm cho người đang online)
 app.post('/api/test-minute', (req, res) => {
   const oldTop5 = getTop5Ids();
   onlineUsers.forEach(key => {
-    if (usersDB[key]) {
-      usersDB[key].watchMinutes = (usersDB[key].watchMinutes || 0) + 1;
-      usersDB[key].points = (usersDB[key].points || 0) + 5;
+    const u = usersDB[key];
+    if (u) {
+      u.watchMinutes = (u.watchMinutes || 0) + 1;
+      u.points = (u.points || 0) + 5;
+      checkTop5WelcomeBackOnPointGain(u, 5);
     }
   });
   checkRankPromotion(oldTop5);
@@ -259,6 +278,6 @@ app.post('/api/test-minute', (req, res) => {
 
 loadFromFirebase().then(() => {
   app.listen(PORT, () => {
-    console.log(`🐾 @LIVEPET Server đang chạy tại cổng ${PORT}`);
+    console.log(`🐾 @LIVEPET Server v1.1 đang chạy tại cổng ${PORT}`);
   });
 });
