@@ -275,6 +275,40 @@ app.post('/api/test-minute', (req, res) => {
   scheduleSaveFirebase();
   res.json({ ok: true });
 });
+// Xóa riêng các nick dùng để test (giữ nguyên khán giả thật)
+app.post('/api/clear-test', (req, res) => {
+  const testKeys = new Set(['be_meo_cute', 's_a', 'phanh', 'l_i', 'giang', 'fan_cung', 'test']);
+  Object.keys(usersDB).forEach(key => {
+    const u = usersDB[key];
+    const isSimulated = !u.avatar || !u.avatar.startsWith('http') || testKeys.has(key);
+    if (isSimulated) {
+      delete usersDB[key];
+      onlineUsers.delete(key);
+      welcomedBackThisSession.delete(key);
+    }
+  });
+  recentEvents = [];
+  scheduleSaveFirebase();
+  res.json({ ok: true });
+});
+
+// Reset toàn bộ dữ liệu (kèm cập nhật ngay lên Firebase)
+app.post('/api/reset-all', async (req, res) => {
+  usersDB = {};
+  onlineUsers.clear();
+  welcomedBackThisSession.clear();
+  recentEvents = [];
+  if (FIREBASE_DB_URL) {
+    try {
+      await fetch(`${FIREBASE_DB_URL}/livepet_users.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+    } catch (e) {}
+  }
+  res.json({ ok: true });
+});
 
 loadFromFirebase().then(() => {
   app.listen(PORT, () => {
