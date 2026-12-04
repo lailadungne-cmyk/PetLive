@@ -1010,76 +1010,64 @@
       pollState();
     }
     let isApplyingServerUi = false;
-let uiSyncTimer = null;
+    let uiSyncTimer = null;
 
-function applyUiConfig(cfg, { syncToServer = false } = {}) {
-  if (!cfg) return;
+    function applyUiConfig(cfg, { syncToServer = false } = {}) {
+      if (!cfg) return;
 
-  const scale = Number(cfg.bxhScale);
-  const theme = cfg.arenaTheme;
+      const scale = Number(cfg.bxhScale);
+      const theme = cfg.arenaTheme;
 
-  isApplyingServerUi = true;
-  try {
-    // 1. Áp dụng kích thước BXH
-    const slider = document.getElementById('bxh-scale-range') || document.querySelector('input[type="range"]');
-    const scaleLabel = document.getElementById('bxh-scale-value');
-    const bxhEl = document.getElementById('leaderboard') || document.querySelector('.leaderboard');
-
-    if (Number.isFinite(scale)) {
-      if (slider) slider.value = scale;
-      if (scaleLabel) scaleLabel.textContent = `${scale}%`;
-      if (bxhEl) {
-        bxhEl.style.transform = `scale(${scale / 100})`;
-        bxhEl.style.transformOrigin = 'top center';
-      }
-      localStorage.setItem('livepet_bxh_scale', String(scale));
-    }
-
-    // 2. Áp dụng địa hình sân chơi
-    const arenaEl = document.getElementById('pet-arena') || document.querySelector('.pet-arena') || document.body;
-    if (theme && arenaEl) {
-      arenaEl.classList.remove('theme-grass', 'theme-field', 'theme-street');
-      arenaEl.classList.add(theme);
-      localStorage.setItem('livepet_arena_theme', theme);
-    }
-  } finally {
-    isApplyingServerUi = false;
-  }
-
-  if (syncToServer) {
-    clearTimeout(uiSyncTimer);
-    uiSyncTimer = setTimeout(async () => {
+      isApplyingServerUi = true;
       try {
-        await fetch('/api/ui-config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            bxhScale: Number.isFinite(scale) ? scale : undefined,
-            arenaTheme: theme || undefined
-          })
-        });
-      } catch (err) {
-        console.error('Lỗi đồng bộ uiConfig:', err);
+        if (Number.isFinite(scale)) {
+          setBxhScale(scale);
+          const slider = document.querySelector('#control-drawer input[type="range"]');
+          if (slider) slider.value = scale;
+        }
+
+        const arenaEl = document.getElementById('pet-arena');
+        if (theme && arenaEl) {
+          arenaEl.classList.remove('theme-grass', 'theme-pitch', 'theme-street');
+          arenaEl.classList.add(theme);
+          localStorage.setItem('livepet_arena_theme', theme);
+        }
+      } finally {
+        isApplyingServerUi = false;
       }
-    }, 120);
-  }
-}
 
-// Gọi hàm này khi bạn kéo thanh trượt kích thước BXH
-function onBxhScaleChange(value) {
-  if (isApplyingServerUi) return;
-  const arenaEl = document.getElementById('pet-arena') || document.querySelector('.pet-arena') || document.body;
-  const currentTheme = ['theme-grass', 'theme-field', 'theme-street'].find(t => arenaEl?.classList.contains(t)) || 'theme-street';
-  applyUiConfig({ bxhScale: Number(value), arenaTheme: currentTheme }, { syncToServer: true });
-}
+      if (syncToServer) {
+        clearTimeout(uiSyncTimer);
+        uiSyncTimer = setTimeout(async () => {
+          try {
+            await fetch('/api/ui-config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bxhScale: Number.isFinite(scale) ? scale : undefined,
+                arenaTheme: theme || undefined
+              })
+            });
+          } catch (err) {
+            console.error('Lỗi đồng bộ uiConfig:', err);
+          }
+        }, 120);
+      }
+    }
 
-// Gọi hàm này khi bạn bấm chọn 1 trong 3 địa hình: 'theme-grass' | 'theme-field' | 'theme-street'
-function onArenaThemeChange(themeName) {
-  if (isApplyingServerUi) return;
-  const slider = document.getElementById('bxh-scale-range') || document.querySelector('input[type="range"]');
-  const currentScale = slider ? Number(slider.value) : 82;
-  applyUiConfig({ bxhScale: currentScale, arenaTheme: themeName }, { syncToServer: true });
-}
+    function onBxhScaleChange(value) {
+      if (isApplyingServerUi) return;
+      const arenaEl = document.getElementById('pet-arena');
+      const currentTheme = ['theme-grass', 'theme-pitch', 'theme-street'].find(t => arenaEl?.classList.contains(t)) || 'theme-grass';
+      applyUiConfig({ bxhScale: Number(value), arenaTheme: currentTheme }, { syncToServer: true });
+    }
+
+    function onArenaThemeChange(themeName) {
+      if (isApplyingServerUi) return;
+      const slider = document.querySelector('#control-drawer input[type="range"]');
+      const currentScale = slider ? Number(slider.value) : 100;
+      applyUiConfig({ bxhScale: currentScale, arenaTheme: themeName }, { syncToServer: true });
+    }
   </script>
 </body>
 </html>
