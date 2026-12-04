@@ -492,6 +492,29 @@
     button.primary { background: #0284c7; border-color: #38bdf8; font-weight: 700; }
     button.pink { background: #db2777; border-color: #f472b6; font-weight: 700; }
     button.amber { background: #d97706; border-color: #fbbf24; font-weight: 700; }
+
+    /* Hiệu ứng tim bay lên khi thả tim */
+    .heart-particle {
+      position: fixed;
+      font-size: 20px;
+      color: #ff4136;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2000;
+      opacity: 0;
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.5) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) scale(1.2) rotate(15deg);
+        opacity: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -894,6 +917,48 @@
       }
     }
 
+    function findPetActor(ev) {
+      for (const actor of petActors.values()) {
+        if (ev.userId && actor.userId === ev.userId) return actor;
+      }
+      if (ev.user) {
+        const cleanUser = String(ev.user).replace(/^@/, '').toLowerCase();
+        for (const actor of petActors.values()) {
+          const actorUser = String(actor.userId || '').replace(/^@/, '').toLowerCase();
+          if (actorUser === cleanUser) return actor;
+        }
+      }
+      return null;
+    }
+
+    function spawnHeartParticles(targetEl, count = 6) {
+      const arena = document.getElementById('pet-arena');
+      const arenaRect = arena ? arena.getBoundingClientRect() : null;
+
+      let baseX = window.innerWidth * 0.5;
+      let baseY = arenaRect ? arenaRect.top + arenaRect.height * 0.45 : window.innerHeight * 0.85;
+
+      if (targetEl && typeof targetEl.getBoundingClientRect === 'function') {
+        const rect = targetEl.getBoundingClientRect();
+        baseX = rect.left + rect.width * 0.5;
+        baseY = rect.top + rect.height * 0.2;
+      }
+
+      const safeCount = Math.max(3, Math.min(12, Number(count) || 6));
+      for (let i = 0; i < safeCount; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-particle';
+        heart.textContent = '♥';
+        heart.style.left = `${baseX + (Math.random() - 0.5) * 44}px`;
+        heart.style.top = `${baseY + (Math.random() - 0.5) * 18}px`;
+        heart.style.fontSize = `${16 + Math.floor(Math.random() * 11)}px`;
+        heart.style.animationDelay = `${(i * 0.08).toFixed(2)}s`;
+
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 1650);
+      }
+    }
+
     function handleIncomingEvents(events) {
       events.forEach(ev => {
         if (ev.type === 'join') {
@@ -916,6 +981,13 @@
             nickname: ev.user
           });
           triggerBubble(ev.userId, `Lên Top #${ev.rank} rồi! 🏆`, 5500);
+        } else if (ev.type === 'like') {
+          const actor = findPetActor(ev);
+          const heartCount = Number(ev.count) >= 20 ? 8 : 5;
+          spawnHeartParticles(actor?.el || null, heartCount);
+          if (actor) {
+            triggerBubble(actor.userId, 'Thả tim nè! ♥', 2500);
+          }
         } else if (ev.type === 'chat') {
           triggerBubble(ev.userId, ev.text);
           if (/chào|hello|hi\b|hé lô/i.test(ev.text)) {
@@ -967,8 +1039,8 @@
           if (data.lastEventId) lastEventId = data.lastEventId;
         }
         if (data && data.uiConfig) {
-        applyUiConfig(data.uiConfig, { syncToServer: false });
-      }
+          applyUiConfig(data.uiConfig, { syncToServer: false });
+        }
       } catch (e) {}
     }
     setInterval(pollState, 1500);
@@ -998,6 +1070,7 @@
       await fetch('/api/test-minute', { method: 'POST' });
       pollState();
     }
+
     async function clearTestUsers() {
       if (!confirm('Xóa toàn bộ các nick test (giữ lại khán giả thật có avatar)?')) return;
       await fetch('/api/clear-test', { method: 'POST' });
@@ -1009,6 +1082,7 @@
       await fetch('/api/reset-all', { method: 'POST' });
       pollState();
     }
+
     let isApplyingServerUi = false;
     let uiSyncTimer = null;
 
