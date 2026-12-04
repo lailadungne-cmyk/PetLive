@@ -232,6 +232,35 @@ app.all('/api/tikfinity', (req, res) => {
   scheduleSaveFirebase();
   res.json({ ok: true, user });
 });
+});
+
+const ALLOWED_THEMES = new Set(['theme-grass', 'theme-field', 'theme-street']);
+
+let uiConfig = {
+  bxhScale: 82,
+  arenaTheme: 'theme-street'
+};
+
+function sanitizeUiConfig(input = {}) {
+  const rawScale = Number(input.bxhScale);
+  const bxhScale = Number.isFinite(rawScale)
+    ? Math.min(130, Math.max(50, Math.round(rawScale)))
+    : uiConfig.bxhScale;
+
+  const arenaTheme = ALLOWED_THEMES.has(input.arenaTheme)
+    ? input.arenaTheme
+    : uiConfig.arenaTheme;
+
+  return { bxhScale, arenaTheme };
+}
+
+app.post('/api/ui-config', (req, res) => {
+  uiConfig = sanitizeUiConfig({
+    ...uiConfig,
+    ...req.body
+  });
+  res.json({ ok: true, uiConfig });
+});
 
 app.get('/api/state', (req, res) => {
   const since = Number(req.query.since || 0);
@@ -249,7 +278,8 @@ app.get('/api/state', (req, res) => {
     eligibleCount,
     onlineCount: onlineUsers.size,
     events: recentEvents.filter(e => e.id > since),
-    lastEventId: eventCounter
+    lastEventId: eventCounter,
+    uiConfig
   });
 });
 
