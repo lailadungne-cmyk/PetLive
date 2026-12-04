@@ -78,15 +78,38 @@ function getTop5Ids() {
     .map(u => u.id);
 }
 
+function normalizeKeyPart(val) {
+  return String(val || '')
+    .trim()
+    .replace(/^@+/, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
 function ensureUser(rawId, nickname, avatar) {
-  const cleanId = String(rawId || nickname || 'guest').trim();
-  const key = cleanId.toLowerCase().replace(/[^a-z0-9_.-]/g, '_');
+  const rawIdStr = String(rawId || '').trim().replace(/^@+/, '');
+  const rawNickStr = String(nickname || '').trim();
+  const cleanNick = rawNickStr && !rawNickStr.includes('{') && !rawNickStr.includes('}')
+    ? rawNickStr
+    : '';
+
+  const keyBase = normalizeKeyPart(rawIdStr) || normalizeKeyPart(cleanNick) || 'guest';
+  const key = keyBase;
+  const displayId = rawIdStr ? `@${rawIdStr}` : `@${key}`;
+  const cleanAvatar = String(avatar || '').trim();
+  const validAvatar = /^https?:\/\//i.test(cleanAvatar) && !cleanAvatar.includes('{') && !cleanAvatar.includes('}')
+    ? cleanAvatar
+    : '';
+
   if (!usersDB[key]) {
     usersDB[key] = {
       key,
-      id: cleanId.startsWith('@') ? cleanId : `@${cleanId}`,
-      nickname: nickname || cleanId,
-      avatar: avatar || '',
+      id: displayId,
+      nickname: cleanNick || rawIdStr || 'Khách',
+      avatar: validAvatar,
       points: 0,
       likeBuffer: 0,
       watchMinutes: 0,
@@ -94,8 +117,14 @@ function ensureUser(rawId, nickname, avatar) {
       lastSeen: Date.now()
     };
   } else {
-    if (nickname && !nickname.includes('{')) usersDB[key].nickname = nickname;
-    if (avatar && avatar.startsWith('http')) usersDB[key].avatar = avatar;
+    if (cleanNick) {
+      usersDB[key].nickname = cleanNick;
+    } else if (!usersDB[key].nickname && rawIdStr) {
+      usersDB[key].nickname = rawIdStr;
+    }
+    if (validAvatar) {
+      usersDB[key].avatar = validAvatar;
+    }
     usersDB[key].lastSeen = Date.now();
   }
   return usersDB[key];
