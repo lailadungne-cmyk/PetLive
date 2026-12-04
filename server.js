@@ -232,9 +232,8 @@ app.all('/api/tikfinity', (req, res) => {
   scheduleSaveFirebase();
   res.json({ ok: true, user });
 });
-});
 
-const ALLOWED_THEMES = new Set(['theme-grass', 'theme-field', 'theme-street']);
+const ALLOWED_THEMES = new Set(['theme-grass', 'theme-pitch', 'theme-street']);
 
 let uiConfig = {
   bxhScale: 82,
