@@ -995,6 +995,17 @@
       await fetch('/api/test-minute', { method: 'POST' });
       pollState();
     }
+    async function clearTestUsers() {
+      if (!confirm('Xóa toàn bộ các nick test (giữ lại khán giả thật có avatar)?')) return;
+      await fetch('/api/clear-test', { method: 'POST' });
+      pollState();
+    }
+
+    async function resetAllData() {
+      if (!confirm('CẢNH BÁO: Xóa sạch toàn bộ BXH và điểm tích lũy về 0?')) return;
+      await fetch('/api/reset-all', { method: 'POST' });
+      pollState();
+    }
   </script>
 </body>
 </html>
