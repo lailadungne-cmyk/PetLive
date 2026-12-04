@@ -523,15 +523,15 @@
 
     <div class="ctrl-group">
       <label>Kích thước Bảng Xếp Hạng: <strong id="scale-label">100%</strong></label>
-      <input type="range" min="70" max="130" value="100" style="width:100%" oninput="setBxhScale(this.value)" />
+      <input type="range" min="70" max="130" value="100" style="width:100%" oninput="setBxhScale(this.value); onBxhScaleChange(this.value)" />
     </div>
 
     <div class="ctrl-group">
       <label>Chọn địa hình sân chơi Pet:</label>
       <div class="btn-row">
-        <button onclick="setArenaTheme('theme-grass')">🌱 Thảm Cỏ</button>
-        <button onclick="setArenaTheme('theme-pitch')">⚽ Sân Bóng</button>
-        <button onclick="setArenaTheme('theme-street')">🛣️ Đường Phố</button>
+        <button onclick="setArenaTheme('theme-grass'); onArenaThemeChange('theme-grass')">🌱 Thảm Cỏ</button>
+        <button onclick="setArenaTheme('theme-pitch'); onArenaThemeChange('theme-pitch')">⚽ Sân Bóng</button>
+        <button onclick="setArenaTheme('theme-street'); onArenaThemeChange('theme-street')">🛣️ Đường Phố</button>
       </div>
     </div>
 
@@ -966,6 +966,9 @@
           }
           if (data.lastEventId) lastEventId = data.lastEventId;
         }
+        if (data && data.uiConfig) {
+        applyUiConfig(data.uiConfig, { syncToServer: false });
+      }
       } catch (e) {}
     }
     setInterval(pollState, 1500);
@@ -1006,6 +1009,77 @@
       await fetch('/api/reset-all', { method: 'POST' });
       pollState();
     }
+    let isApplyingServerUi = false;
+let uiSyncTimer = null;
+
+function applyUiConfig(cfg, { syncToServer = false } = {}) {
+  if (!cfg) return;
+
+  const scale = Number(cfg.bxhScale);
+  const theme = cfg.arenaTheme;
+
+  isApplyingServerUi = true;
+  try {
+    // 1. Áp dụng kích thước BXH
+    const slider = document.getElementById('bxh-scale-range') || document.querySelector('input[type="range"]');
+    const scaleLabel = document.getElementById('bxh-scale-value');
+    const bxhEl = document.getElementById('leaderboard') || document.querySelector('.leaderboard');
+
+    if (Number.isFinite(scale)) {
+      if (slider) slider.value = scale;
+      if (scaleLabel) scaleLabel.textContent = `${scale}%`;
+      if (bxhEl) {
+        bxhEl.style.transform = `scale(${scale / 100})`;
+        bxhEl.style.transformOrigin = 'top center';
+      }
+      localStorage.setItem('livepet_bxh_scale', String(scale));
+    }
+
+    // 2. Áp dụng địa hình sân chơi
+    const arenaEl = document.getElementById('pet-arena') || document.querySelector('.pet-arena') || document.body;
+    if (theme && arenaEl) {
+      arenaEl.classList.remove('theme-grass', 'theme-field', 'theme-street');
+      arenaEl.classList.add(theme);
+      localStorage.setItem('livepet_arena_theme', theme);
+    }
+  } finally {
+    isApplyingServerUi = false;
+  }
+
+  if (syncToServer) {
+    clearTimeout(uiSyncTimer);
+    uiSyncTimer = setTimeout(async () => {
+      try {
+        await fetch('/api/ui-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bxhScale: Number.isFinite(scale) ? scale : undefined,
+            arenaTheme: theme || undefined
+          })
+        });
+      } catch (err) {
+        console.error('Lỗi đồng bộ uiConfig:', err);
+      }
+    }, 120);
+  }
+}
+
+// Gọi hàm này khi bạn kéo thanh trượt kích thước BXH
+function onBxhScaleChange(value) {
+  if (isApplyingServerUi) return;
+  const arenaEl = document.getElementById('pet-arena') || document.querySelector('.pet-arena') || document.body;
+  const currentTheme = ['theme-grass', 'theme-field', 'theme-street'].find(t => arenaEl?.classList.contains(t)) || 'theme-street';
+  applyUiConfig({ bxhScale: Number(value), arenaTheme: currentTheme }, { syncToServer: true });
+}
+
+// Gọi hàm này khi bạn bấm chọn 1 trong 3 địa hình: 'theme-grass' | 'theme-field' | 'theme-street'
+function onArenaThemeChange(themeName) {
+  if (isApplyingServerUi) return;
+  const slider = document.getElementById('bxh-scale-range') || document.querySelector('input[type="range"]');
+  const currentScale = slider ? Number(slider.value) : 82;
+  applyUiConfig({ bxhScale: currentScale, arenaTheme: themeName }, { syncToServer: true });
+}
   </script>
 </body>
 </html>
