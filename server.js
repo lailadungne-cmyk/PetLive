@@ -194,7 +194,10 @@ app.all('/api/tikfinity', (req, res) => {
       userId: user.id
     });
   } else if (type === 'chat') {
-    const text = String(q.text || q.comment || '').trim();
+    let text = String(q.text || q.comment || '').trim();
+if (!text || text.includes('{') || text.includes('}')) {
+  text = 'Hello Live!';
+}
     pushEvent({
       type: 'chat',
       user: user.nickname,
@@ -202,7 +205,8 @@ app.all('/api/tikfinity', (req, res) => {
       text
     });
   } else if (type === 'like') {
-    const count = Math.max(1, Number(q.count || q.likeCount || 1));
+    const rawLike = Number(q.count || q.likeCount);
+const count = Number.isFinite(rawLike) && rawLike > 0 ? Math.floor(rawLike) : 1;
     user.likeBuffer = (user.likeBuffer || 0) + count;
     let added = 0;
     if (user.likeBuffer >= 50) {
