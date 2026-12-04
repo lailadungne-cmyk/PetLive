@@ -626,7 +626,6 @@
       `;
     }
 
-    // Vẽ thú cưng chibi phong cách Mochi sinh động với nhiều chi tiết & phụ kiện theo cấp
     function renderPetSvg(species, level, size) {
       const palettes = {
         cat:   { body: '#c4b5ab', belly: '#f5efe6', earIn: '#fda4af' },
@@ -660,34 +659,23 @@
         `;
       }
 
-      // Đuôi vẫy sinh động
       const tailSvg = `<path class="pet-tail" d="M76,82 Q95,70 90,86 Q86,93 76,88" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>`;
-
-      // Cánh thiên thần cho Lv5+
       const wingsSvg = level >= 5
         ? `<path d="M22,55 Q-2,38 6,62 Q12,72 22,68 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
            <path d="M78,55 Q102,38 94,62 Q88,72 78,68 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>`
         : '';
-
-      // Áo choàng cho Lv3+
       const capeSvg = level >= 3
         ? `<path d="M20,58 Q8,90 17,96 L83,96 Q92,90 80,58 Z" fill="#e11d48" stroke="#881337" stroke-width="3"/>`
         : '';
-
-      // Vương miện đính đá cho Lv2+
       const crownSvg = level >= 2
         ? `<g>
              <polygon points="35,21 40,7 50,16 60,7 65,21" fill="#facc15" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
              <circle cx="50" cy="17" r="2.2" fill="#ec4899"/>
            </g>`
         : '';
-
-      // Khăn quàng cổ dễ thương cho Lv1+
       const scarfSvg = level >= 1
         ? `<path d="M24,63 Q50,71 76,63 L78,70 Q50,78 22,70 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>`
         : '';
-
-      // Cỏ 4 lá may mắn
       const cloverSvg = level >= 1
         ? `<g transform="translate(10,60)">
              <line x1="8" y1="8" x2="14" y2="27" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
@@ -697,8 +685,6 @@
              <circle cx="11" cy="11" r="4.5" fill="#4ade80" stroke="#166534" stroke-width="1.5"/>
            </g>`
         : '';
-
-      // Râu mèo & má lúm
       const whiskersSvg = species === 'cat' || species === 'fox'
         ? `<line x1="14" y1="49" x2="23" y2="51" stroke="#4a2c2a" stroke-width="2.2" stroke-linecap="round"/>
            <line x1="14" y1="55" x2="23" y2="55" stroke="#4a2c2a" stroke-width="2.2" stroke-linecap="round"/>
@@ -715,28 +701,21 @@
             ${capeSvg}
             ${tailSvg}
             ${earsSvg}
-            <!-- Thân bầu bĩnh kiểu Mochi -->
             <path d="M20,92 C18,52 24,24 50,24 C76,24 82,52 80,92 Z"
               fill="${p.body}" stroke="#4a2c2a" stroke-width="4.2" stroke-linejoin="round"/>
-            <!-- Bụng sáng màu -->
             <ellipse cx="50" cy="78" rx="18" ry="12" fill="${p.belly}" opacity="0.85"/>
             ${scarfSvg}
-            <!-- Má hồng -->
             <ellipse cx="30" cy="55" rx="6" ry="3.5" fill="#fb7185" opacity="0.8"/>
             <ellipse cx="70" cy="55" rx="6" ry="3.5" fill="#fb7185" opacity="0.8"/>
             ${whiskersSvg}
-            <!-- Mắt tròn có đốm sáng long lanh -->
             <circle cx="37" cy="48" r="4.5" fill="#4a2c2a"/>
             <circle cx="35.5" cy="46.5" r="1.5" fill="#ffffff"/>
             <circle cx="63" cy="48" r="4.5" fill="#4a2c2a"/>
             <circle cx="61.5" cy="46.5" r="1.5" fill="#ffffff"/>
-            <!-- Miệng cười -->
             <path d="M45,51 Q50,55 55,51" fill="none" stroke="#4a2c2a" stroke-width="3" stroke-linecap="round"/>
             <path d="M47,53 Q50,62 53,53 Z" fill="#f43f5e" stroke="#4a2c2a" stroke-width="2"/>
-            <!-- Hai tay nhỏ xinh -->
             <path d="M25,68 Q20,81 31,81 Q37,81 35,70" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>
             <path d="M75,68 Q80,81 69,81 Q63,81 65,70" fill="${p.body}" stroke="#4a2c2a" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Chân nhỏ -->
             <ellipse cx="36" cy="93" rx="7" ry="4" fill="${p.belly}" stroke="#4a2c2a" stroke-width="3"/>
             <ellipse cx="64" cy="93" rx="7" ry="4" fill="${p.belly}" stroke="#4a2c2a" stroke-width="3"/>
             ${cloverSvg}
@@ -744,6 +723,54 @@
           </svg>
         </div>
       `;
+    }
+
+    function getValidAvatarUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url || url.includes('{') || url.includes('}')) return '';
+      return /^https?:\/\//i.test(url) ? url : '';
+    }
+
+    function getDisplayName(u) {
+      const name = String(u?.nickname || u?.id || '').trim();
+      return name || 'Khách';
+    }
+
+    function normalizeIdentityKey(u) {
+      const base = String(u?.nickname || u?.id || u?.key || '')
+        .trim()
+        .replace(/^@+/, '')
+        .toLowerCase();
+      return base || String(u?.key || u?.id || Math.random());
+    }
+
+    function dedupeUsers(users) {
+      const byIdentity = new Map();
+      for (const u of (users || [])) {
+        const idKey = normalizeIdentityKey(u);
+        const existing = byIdentity.get(idKey);
+        if (!existing) {
+          byIdentity.set(idKey, {
+            ...u,
+            avatar: getValidAvatarUrl(u.avatar || u.profilePictureUrl || u.avatarUrl)
+          });
+        } else {
+          const mergedAvatar = getValidAvatarUrl(u.avatar || u.profilePictureUrl || u.avatarUrl) || existing.avatar;
+          const uScore = (Number(u.points || 0)) + (u.online ? 0.1 : 0);
+          const exScore = (Number(existing.points || 0)) + (existing.online ? 0.1 : 0);
+          const preferred = uScore >= exScore ? u : existing;
+          const fallback = uScore >= exScore ? existing : u;
+          byIdentity.set(idKey, {
+            ...fallback,
+            ...preferred,
+            points: Math.max(Number(u.points || 0), Number(existing.points || 0)),
+            watchMinutes: Math.max(Number(u.watchMinutes || 0), Number(existing.watchMinutes || 0)),
+            online: Boolean(u.online || existing.online),
+            avatar: mergedAvatar
+          });
+        }
+      }
+      return Array.from(byIdentity.values()).sort((a, b) => (b.points || 0) - (a.points || 0));
     }
 
     // Hàng đợi Poster Banner lớn giữa màn hình
@@ -761,16 +788,18 @@
       const item = posterQueue.shift();
       const overlay = document.getElementById('poster-overlay');
 
-      const initial = (item.nickname || '?').replace('@', '')[0]?.toUpperCase() || '?';
-      const avatarHtml = item.avatar
-        ? `<img src="${item.avatar}" onerror="this.remove()" />`
+      const displayName = item.nickname || 'Khách';
+      const initial = displayName.replace(/^@+/, '')[0]?.toUpperCase() || '?';
+      const validAvatar = getValidAvatarUrl(item.avatar);
+      const avatarHtml = validAvatar
+        ? `<img src="${validAvatar}" alt="${displayName}" onerror="this.style.display='none'" />`
         : initial;
 
       overlay.innerHTML = `
         <div class="mega-poster">
           <div class="poster-avatar-wrap">
             <div class="poster-crown">👑</div>
-            <div class="poster-avatar">${avatarHtml}</div>
+            <div class="poster-avatar">${initial}${validAvatar ? `<img src="${validAvatar}" alt="${displayName}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()" />` : ''}</div>
           </div>
           <div class="poster-body">
             <span class="poster-tag">${item.tag}</span>
@@ -828,9 +857,11 @@
             </div>
           `;
         } else {
-          const initial = (u.nickname || u.id || '?').replace('@', '')[0]?.toUpperCase() || '?';
-          const avatarHtml = u.avatar
-            ? `<img src="${u.avatar}" onerror="this.remove()" />`
+          const displayName = getDisplayName(u);
+          const initial = displayName.replace(/^@+/, '')[0]?.toUpperCase() || '?';
+          const validAvatar = getValidAvatarUrl(u.avatar);
+          const avatarHtml = validAvatar
+            ? `${initial}<img src="${validAvatar}" alt="${displayName}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()" />`
             : initial;
 
           html += `
@@ -839,12 +870,12 @@
               <div class="card-info">
                 <div class="level-id-row">
                   ${star8Svg(u.level || 0)}
-                  <span class="user-id-text" title="${u.id}">${u.id}</span>
+                  <span class="user-id-text" title="${displayName}">${displayName}</span>
                 </div>
                 <div class="stat-line">⏱️ Hoạt động: <strong>${formatHours(u.watchMinutes)}</strong></div>
                 <div class="stat-line points">💎 Đóng góp: <strong>${Math.floor(u.points || 0).toLocaleString()}P</strong></div>
               </div>
-              <div class="avatar-circle">${avatarHtml}</div>
+              <div class="avatar-circle" style="position:relative;">${avatarHtml}</div>
             </div>
           `;
         }
@@ -855,10 +886,10 @@
     function syncPetsOnArena(users) {
       const arena = document.getElementById('pet-arena');
       const eligible = users.filter(u => (u.points || 0) >= 1);
-      const top5Keys = new Set(eligible.slice(0, 5).map(u => u.key));
-      const activeUsers = users.filter(u => u.online || top5Keys.has(u.key));
+      const top5Keys = new Set(eligible.slice(0, 5).map(u => normalizeIdentityKey(u)));
+      const activeUsers = users.filter(u => u.online || top5Keys.has(normalizeIdentityKey(u)));
 
-      const keepKeys = new Set(activeUsers.map(u => u.key));
+      const keepKeys = new Set(activeUsers.map(u => normalizeIdentityKey(u)));
       for (const [key, actor] of petActors.entries()) {
         if (!keepKeys.has(key)) {
           actor.el.remove();
@@ -867,9 +898,10 @@
       }
 
       activeUsers.forEach(u => {
-        const isTop5 = top5Keys.has(u.key);
+        const petKey = normalizeIdentityKey(u);
+        const isTop5 = top5Keys.has(petKey);
         const size = isTop5 ? 88 : 48;
-        let actor = petActors.get(u.key);
+        let actor = petActors.get(petKey);
 
         if (!actor) {
           const el = document.createElement('div');
@@ -878,6 +910,7 @@
           actor = {
             el,
             userId: u.id,
+            nickname: getDisplayName(u),
             x: 10 + Math.random() * 80,
             dir: Math.random() > 0.5 ? 1 : -1,
             speed: isTop5 ? (0.045 + Math.random() * 0.03) : (0.02 + Math.random() * 0.02),
@@ -885,32 +918,46 @@
             bubbleUntil: 0,
             lastSig: ''
           };
-          petActors.set(u.key, actor);
+          petActors.set(petKey, actor);
         }
 
+        const displayName = getDisplayName(u);
         actor.userId = u.id;
+        actor.nickname = displayName;
         actor.isTop5 = isTop5;
         actor.el.classList.toggle('is-top5', isTop5);
 
         const now = Date.now();
         const showBubble = actor.bubbleText && now < actor.bubbleUntil;
         const lv = u.level || 0;
-        const sig = `${isTop5}|${lv}|${u.species}|${u.nickname}|${showBubble ? actor.bubbleText : ''}`;
+        const sig = `${isTop5}|${lv}|${u.species}|${displayName}|${showBubble ? actor.bubbleText : ''}`;
 
         if (actor.lastSig !== sig) {
           actor.lastSig = sig;
           actor.el.innerHTML = `
             ${showBubble ? `<div class="pet-bubble">${actor.bubbleText}</div>` : ''}
-            ${isTop5 ? `<div class="pet-name-tag"><span>${u.nickname}</span><span class="pet-lv-pill">Lv${lv}</span></div>` : ''}
+            ${isTop5 ? `<div class="pet-name-tag"><span>${displayName}</span><span class="pet-lv-pill">Lv${lv}</span></div>` : ''}
             ${renderPetSvg(u.species, lv, size)}
           `;
         }
       });
     }
 
+    function normalizeUserKey(val) {
+      return String(val || '')
+        .trim()
+        .replace(/^@+/, '')
+        .toLowerCase();
+    }
+
     function triggerBubble(userId, text, duration = 4500) {
+      const targetKey = normalizeUserKey(userId);
       for (const actor of petActors.values()) {
-        if (actor.userId === userId) {
+        if (
+          actor.userId === userId ||
+          normalizeUserKey(actor.userId) === targetKey ||
+          normalizeUserKey(actor.nickname) === targetKey
+        ) {
           actor.bubbleText = text;
           actor.bubbleUntil = Date.now() + duration;
         }
@@ -918,15 +965,22 @@
     }
 
     function findPetActor(ev) {
+      const candidates = [ev.userId, ev.user, ev.nickname]
+        .map(normalizeUserKey)
+        .filter(Boolean);
+
       for (const actor of petActors.values()) {
-        if (ev.userId && actor.userId === ev.userId) return actor;
-      }
-      if (ev.user) {
-        const cleanUser = String(ev.user).replace(/^@/, '').toLowerCase();
-        for (const actor of petActors.values()) {
-          const actorUser = String(actor.userId || '').replace(/^@/, '').toLowerCase();
-          if (actorUser === cleanUser) return actor;
+        const actorKeys = [actor.userId, actor.nickname]
+          .map(normalizeUserKey)
+          .filter(Boolean);
+        if (candidates.some(c => actorKeys.includes(c))) {
+          return actor;
         }
+      }
+
+      const activeList = Array.from(petActors.values());
+      if (activeList.length > 0) {
+        return activeList[Math.floor(Math.random() * activeList.length)];
       }
       return null;
     }
@@ -962,7 +1016,7 @@
     function handleIncomingEvents(events) {
       events.forEach(ev => {
         if (ev.type === 'join') {
-          triggerBubble(ev.userId, 'Xin chào cả nhà! 👋');
+          triggerBubble(ev.userId || ev.user, 'Xin chào cả nhà! 👋');
         } else if (ev.type === 'welcome_back') {
           enqueuePoster({
             tag: `🌟 FAN CỨNG TOP #${ev.rank} • LEVEL ${ev.level}`,
@@ -971,7 +1025,7 @@
             avatar: ev.avatar,
             nickname: ev.user
           });
-          triggerBubble(ev.userId, `Mình quay lại rồi đây! ✨`, 5000);
+          triggerBubble(ev.userId || ev.user, `Mình quay lại rồi đây! ✨`, 5000);
         } else if (ev.type === 'rank_up') {
           enqueuePoster({
             tag: `🏆 VINH DANH THĂNG HẠNG BXH`,
@@ -980,16 +1034,16 @@
             avatar: ev.avatar,
             nickname: ev.user
           });
-          triggerBubble(ev.userId, `Lên Top #${ev.rank} rồi! 🏆`, 5500);
+          triggerBubble(ev.userId || ev.user, `Lên Top #${ev.rank} rồi! 🏆`, 5500);
         } else if (ev.type === 'like') {
           const actor = findPetActor(ev);
           const heartCount = Number(ev.count) >= 20 ? 8 : 5;
           spawnHeartParticles(actor?.el || null, heartCount);
           if (actor) {
-            triggerBubble(actor.userId, 'Thả tim nè! ♥', 2500);
+            triggerBubble(actor.userId || actor.nickname, 'Thả tim nè! ♥', 2500);
           }
         } else if (ev.type === 'chat') {
-          triggerBubble(ev.userId, ev.text);
+          triggerBubble(ev.userId || ev.user, ev.text);
           if (/chào|hello|hi\b|hé lô/i.test(ev.text)) {
             petActors.forEach(a => {
               if (a.userId !== ev.userId && Math.random() > 0.35) {
@@ -999,7 +1053,7 @@
             });
           }
         } else if (ev.type === 'gift') {
-          triggerBubble(ev.userId, `Tặng ${ev.giftName} (+${ev.added}P)! 🎁`, 5000);
+          triggerBubble(ev.userId || ev.user, `Tặng ${ev.giftName} (+${ev.added}P)! 🎁`, 5000);
           const cheers = ['Woa woa đỉnh quá! 🤩', 'Cảm ơn nhiều nha! ❤️', 'Quá xịn luôn! ✨'];
           petActors.forEach(a => {
             if (a.userId !== ev.userId) {
@@ -1029,10 +1083,11 @@
         const res = await fetch(`/api/state?since=${lastEventId}`);
         const data = await res.json();
         if (data.users) {
-          document.getElementById('eligible-counter').textContent = data.eligibleCount ?? 0;
-          document.getElementById('online-counter').textContent = data.onlineCount ?? 0;
-          renderLeaderboard(data.users);
-          syncPetsOnArena(data.users);
+          const cleanUsers = dedupeUsers(data.users);
+          document.getElementById('eligible-counter').textContent = data.eligibleCount ?? cleanUsers.filter(u => (u.points || 0) >= 1).length;
+          document.getElementById('online-counter').textContent = data.onlineCount ?? cleanUsers.filter(u => u.online).length;
+          renderLeaderboard(cleanUsers);
+          syncPetsOnArena(cleanUsers);
           if (data.events && data.events.length > 0) {
             handleIncomingEvents(data.events);
           }
