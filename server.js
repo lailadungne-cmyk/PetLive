@@ -165,14 +165,20 @@ setInterval(() => {
 app.all('/api/tikfinity', (req, res) => {
   const q = { ...req.query, ...req.body };
   const type = String(q.type || '').toLowerCase();
-  const rawUser = String(q.uniqueId || q.user || '').trim();
-  const nickname = String(q.nickname || rawUser || 'Khán giả').trim();
-  const avatar = String(q.avatar || q.profilePictureUrl || '').trim();
-
-  if (!rawUser || rawUser.includes('{')) {
-    return res.json({ ok: true, ignored: true });
+  let rawUser = String(q.uniqueId || q.user || '').trim();
+  if (!rawUser || rawUser.includes('{') || rawUser.includes('}')) {
+    rawUser = `sim_${type || 'event'}_${Date.now().toString().slice(-4)}`;
   }
 
+  let nickname = String(q.nickname || '').trim();
+  if (!nickname || nickname.includes('{') || nickname.includes('}')) {
+    nickname = `Khach_${rawUser}`;
+  }
+
+  let avatar = String(q.avatar || q.profilePictureUrl || '').trim();
+  if (!avatar || avatar.includes('{') || avatar.includes('}')) {
+    avatar = '';
+  }
   if (rawUser.toLowerCase().replace('@', '') === HOST_USERNAME) {
     return res.json({ ok: true, hostIgnored: true });
   }
