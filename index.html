@@ -1194,18 +1194,18 @@ function toggleArenaMap() {
         }
 
         const arenaEl = document.getElementById('pet-arena');
-        if (theme && arenaEl) {
-          arenaEl.classList.remove('theme-grass', 'theme-pitch', 'theme-street');
-          arenaEl.classList.add(theme);
-          localStorage.setItem('livepet_arena_theme', theme);
-        }
-      }
-      if (typeof cfg.arenaHidden === 'boolean') {
+      if (theme && arenaEl) {
+      arenaEl.classList.remove('theme-grass', 'theme-pitch', 'theme-street');
+      arenaEl.classList.add(theme);
+      localStorage.setItem('livepet_arena_theme', theme);
+    }
+    if (typeof cfg.arenaHidden === 'boolean') {
       setArenaHidden(cfg.arenaHidden);
     }
-        finally {
-        isApplyingServerUi = false;
-      }
+  } finally {
+    isApplyingServerUi = false;
+  }
+   
 
       if (syncToServer) {
         clearTimeout(uiSyncTimer);
@@ -1216,7 +1216,8 @@ function toggleArenaMap() {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 bxhScale: Number.isFinite(scale) ? scale : undefined,
-                arenaTheme: theme || undefined
+                arenaTheme: theme || undefined,
+                arenaHidden: document.getElementById('pet-arena')?.classList.contains('arena-hidden')
               })
             });
           } catch (err) {
