@@ -624,6 +624,12 @@ function toggleArenaMap() {
   const arena = document.getElementById('pet-arena');
   const nextHidden = !arena?.classList.contains('arena-hidden');
   setArenaHidden(nextHidden);
+
+  fetch('/api/ui-config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ arenaHidden: nextHidden })
+  }).catch(() => {});
 }
 
     function setBxhScale(val) {
@@ -1193,7 +1199,11 @@ function toggleArenaMap() {
           arenaEl.classList.add(theme);
           localStorage.setItem('livepet_arena_theme', theme);
         }
-      } finally {
+      }
+      if (typeof cfg.arenaHidden === 'boolean') {
+      setArenaHidden(cfg.arenaHidden);
+    }
+        finally {
         isApplyingServerUi = false;
       }
 
