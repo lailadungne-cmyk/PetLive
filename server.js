@@ -289,7 +289,11 @@ function sanitizeUiConfig(input = {}) {
     ? input.arenaTheme
     : uiConfig.arenaTheme;
 
-  return { bxhScale, arenaTheme };
+  const arenaHidden = typeof input.arenaHidden === 'boolean'
+    ? input.arenaHidden
+    : Boolean(uiConfig.arenaHidden);
+
+  return { bxhScale, arenaTheme, arenaHidden };
 }
 
 app.post('/api/ui-config', (req, res) => {
