@@ -515,6 +515,14 @@
         opacity: 0;
       }
     }
+    #pet-arena.arena-hidden {
+  background: transparent !important;
+  border-top: none !important;
+}
+#pet-arena.arena-hidden::after,
+#pet-arena.arena-hidden::before {
+  display: none !important;
+}
   </style>
 </head>
 <body>
@@ -555,6 +563,7 @@
         <button onclick="setArenaTheme('theme-grass'); onArenaThemeChange('theme-grass')">🌱 Thảm Cỏ</button>
         <button onclick="setArenaTheme('theme-pitch'); onArenaThemeChange('theme-pitch')">⚽ Sân Bóng</button>
         <button onclick="setArenaTheme('theme-street'); onArenaThemeChange('theme-street')">🛣️ Đường Phố</button>
+        <button id="toggle-map-btn" onclick="toggleArenaMap()">🗺️ Tắt Map (Trong)</button>
       </div>
     </div>
 
@@ -596,6 +605,26 @@
     setBxhScale(savedScale);
     const savedTheme = localStorage.getItem('livepet_arena_theme') || 'theme-grass';
     setArenaTheme(savedTheme);
+    const savedMapHidden = localStorage.getItem('livepet_arena_hidden') === '1';
+setArenaHidden(savedMapHidden);
+
+function setArenaHidden(hidden) {
+  const arena = document.getElementById('pet-arena');
+  const btn = document.getElementById('toggle-map-btn');
+  if (arena) {
+    arena.classList.toggle('arena-hidden', Boolean(hidden));
+  }
+  if (btn) {
+    btn.textContent = hidden ? '🗺️ Bật Map' : '🗺️ Tắt Map (Trong)';
+  }
+  localStorage.setItem('livepet_arena_hidden', hidden ? '1' : '0');
+}
+
+function toggleArenaMap() {
+  const arena = document.getElementById('pet-arena');
+  const nextHidden = !arena?.classList.contains('arena-hidden');
+  setArenaHidden(nextHidden);
+}
 
     function setBxhScale(val) {
       document.documentElement.style.setProperty('--bxh-scale', Number(val) / 100);
@@ -607,6 +636,9 @@
     function setArenaTheme(theme) {
       document.getElementById('pet-arena').className = theme;
       localStorage.setItem('livepet_arena_theme', theme);
+      if (localStorage.getItem('livepet_arena_hidden') === '1') {
+      document.getElementById('pet-arena')?.classList.add('arena-hidden');
+}
     }
 
     function enableObsMode() {
